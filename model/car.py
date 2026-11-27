@@ -3,7 +3,8 @@ import math
 from constants import (
     CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE,
     CAR_BRAKING, CAR_MAX_REVERSE_SPEED,
-    CAR_MAX_STEERING_ANGLE, CAR_STEERING_SPEED
+    CAR_MAX_STEERING_ANGLE, CAR_STEERING_SPEED,
+    CAR_STEERING_RETURN_SPEED
 )
 
 
@@ -32,7 +33,12 @@ class Car:
         """Tourne les roues vers la droite, jusqu'à la butée."""
         self.steering_angle = max(self.steering_angle - CAR_STEERING_SPEED,
                                   -CAR_MAX_STEERING_ANGLE)
-
+    def center_steering(self) -> None:
+        """Ramène doucement les roues vers le centre (angle 0)."""
+        if self.steering_angle > 0:
+            self.steering_angle = max(self.steering_angle - CAR_STEERING_RETURN_SPEED, 0.0)
+        elif self.steering_angle < 0:
+            self.steering_angle = min(self.steering_angle + CAR_STEERING_RETURN_SPEED, 0.0)
     def update_position(self) -> None:
         """Fait tourner la voiture selon le braquage, puis l'avance dans sa direction."""
         # La voiture pivote d'autant plus que les roues sont tournées et qu'elle roule vite
@@ -44,6 +50,7 @@ class Car:
 
         self.x += direction_x * self.speed
         self.y += direction_y * self.speed
+
     def build_sprite(self) -> pygame.Surface:
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
         pygame.draw.rect(surf, (255, 0, 0), (0, 0, CAR_WIDTH,
