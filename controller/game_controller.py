@@ -82,6 +82,12 @@ class GameController:
         if player_input['brake']:
             car.brake()
 
+        if player_input['steer_left']:
+            car.steer_left()
+
+        if player_input['steer_right']:
+            car.steer_right()
+
     def render(self) -> None:
         self.view.draw(self.model)
 
