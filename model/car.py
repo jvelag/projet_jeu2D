@@ -33,19 +33,21 @@ class Car:
         """Tourne les roues vers la droite, jusqu'à la butée."""
         self.steering_angle = max(self.steering_angle - CAR_STEERING_SPEED,
                                   -CAR_MAX_STEERING_ANGLE)
+        
     def center_steering(self) -> None:
         """Ramène doucement les roues vers le centre (angle 0)."""
         if self.steering_angle > 0:
             self.steering_angle = max(self.steering_angle - CAR_STEERING_RETURN_SPEED, 0.0)
         elif self.steering_angle < 0:
             self.steering_angle = min(self.steering_angle + CAR_STEERING_RETURN_SPEED, 0.0)
+
     def update_position(self) -> None:
         """Fait tourner la voiture selon le braquage, puis l'avance dans sa direction."""
         # La voiture pivote d'autant plus que les roues sont tournées et qu'elle roule vite
-        self.angle -= self.speed * math.tan(math.radians(self.steering_angle)) / CAR_HEIGHT * 57.3
+        self.angle += self.speed * math.tan(math.radians(self.steering_angle)) / CAR_HEIGHT * 57.3
 
         # Direction de l'avant de la voiture (angle 0 = vers le haut de l'écran)
-        direction_x = math.sin(math.radians(self.angle))
+        direction_x = -math.sin(math.radians(self.angle))
         direction_y = -math.cos(math.radians(self.angle))
 
         self.x += direction_x * self.speed
@@ -58,6 +60,6 @@ class Car:
         return surf
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
-        rotated = pygame.transform.rotate(self.sprite, -self.angle)
+        rotated = pygame.transform.rotate(self.sprite, self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
         return rotated, rect
