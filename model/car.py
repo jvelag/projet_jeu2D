@@ -2,7 +2,8 @@ import pygame
 import math
 from constants import (
     CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE,
-    CAR_BRAKING, CAR_MAX_REVERSE_SPEED
+    CAR_BRAKING, CAR_MAX_REVERSE_SPEED,
+    CAR_MAX_STEERING_ANGLE, CAR_STEERING_SPEED
 )
 
 
@@ -13,6 +14,7 @@ class Car:
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.speed: float = 0.0
         self.angle: float = 0.0
+        self.steering_angle: float = 0.0 #où sont tournées les roues.
         self.sprite = self.build_sprite()
 
     def accelerate(self) -> None:
