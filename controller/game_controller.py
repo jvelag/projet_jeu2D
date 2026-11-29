@@ -70,9 +70,8 @@ class GameController:
         if self.model.state != GameState.RACING:
             return
 
-        p1_input = self.input_handler.get_inputs()
-        car = self.model.car
-        self.apply_input(car, p1_input)
+        for player, car in enumerate(self.model.cars):
+            self.apply_input(car, self.input_handler.get_inputs(player))
         self.model.update()
 
     def apply_input(self, car, player_input) -> None:
@@ -84,8 +83,10 @@ class GameController:
 
         if player_input['steer_left']:
             car.steer_left()
+        
         elif player_input['steer_right']:
             car.steer_right()
+        
         else:
             car.center_steering()
 

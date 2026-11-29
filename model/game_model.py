@@ -9,7 +9,7 @@ class GameModel:
     def __init__(self):
         self.state: str = GameState.MENU
         self.circuit: Circuit | None = None
-        self.car: Car | None = None
+        self.cars: list[Car] = []
         self.selected_circuit: int = 0
 
     def select_next_circuit(self) -> None:
@@ -26,9 +26,11 @@ class GameModel:
         self.spawn_car()
 
     def spawn_car(self) -> None:
-        self.car = Car(7, 1)
+        self.cars = [Car(7, 1), Car(8, 1)]
 
     def update(self) -> None:
         if self.state != GameState.RACING or self.circuit is None:
             return
-        self.car.update_position()
+        for car in self.cars:
+            car.update_position()
+
