@@ -10,12 +10,13 @@ from constants import (
 
 class Car:
 
-    def __init__(self, start_col: int, start_row: int):
+    def __init__(self, start_col: int, start_row: int,color: tuple = (255, 0, 0)):
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.speed: float = 0.0
         self.angle: float = 0.0
         self.steering_angle: float = 0.0 #où sont tournées les roues.
+        self.color = color
         self.sprite = self.build_sprite()
 
     def accelerate(self) -> None:
@@ -42,6 +43,9 @@ class Car:
             self.steering_angle = min(self.steering_angle + CAR_STEERING_RETURN_SPEED, 0.0)
 
     def update_position(self) -> None:
+        # Les frottements de l'air ralentissent la voiture à chaque image
+        self.speed *= (1 - CAR_AIR_FRICTION)
+
         """Fait tourner la voiture selon le braquage, puis l'avance dans sa direction."""
         # La voiture pivote d'autant plus que les roues sont tournées et qu'elle roule vite
         self.angle += self.speed * math.tan(math.radians(self.steering_angle)) / CAR_HEIGHT * 57.3
@@ -55,7 +59,7 @@ class Car:
 
     def build_sprite(self) -> pygame.Surface:
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
-        pygame.draw.rect(surf, (255, 0, 0), (0, 0, CAR_WIDTH,
+        pygame.draw.rect(surf, self.color, (0, 0, CAR_WIDTH,
                          CAR_HEIGHT), border_radius=5)
         return surf
 

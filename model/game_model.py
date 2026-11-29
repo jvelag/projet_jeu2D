@@ -26,11 +26,11 @@ class GameModel:
         self.spawn_car()
 
     def spawn_car(self) -> None:
-        self.cars = [Car(7, 1), Car(8, 1)]
+        self.cars = [Car(7, 1, color=(255, 0, 0)),
+                     Car(8, 1, color=(0, 100, 255))]
 
     def update(self) -> None:
         if self.state != GameState.RACING or self.circuit is None:
             return
         for car in self.cars:
             car.update_position()
-
