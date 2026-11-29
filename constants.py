@@ -13,6 +13,7 @@ CAR_MAX_REVERSE_SPEED  = 1.5
 CAR_MAX_STEERING_ANGLE = 35   # angle maximal des roues, en degrés
 CAR_STEERING_SPEED = 2.0      # de combien l'angle des roues change par image(2 degrés par image)
 CAR_STEERING_RETURN_SPEED = 3.0   # vitesse de retour des roues au centre, en degrés par image
+CAR_AIR_FRICTION = 0.01   # part de la vitesse perdue à chaque image
 
 CAR_WIDTH = 30
 CAR_HEIGHT = 50
