@@ -1,6 +1,6 @@
 import pygame
 from constants import (
-    WINDOW_WIDTH, WINDOW_HEIGHT, TILE_SIZE,
+    WINDOW_WIDTH, TILE_SIZE,
     COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
     GameState
 )
@@ -66,6 +66,9 @@ class GameView:
             self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
 
     def _draw_racing(self, model: GameModel) -> None:
+        """Dessine le circuit, les blocs, les voitures, puis l'affichage de course (tours, vainqueur)."""
+        if model.circuit is None:
+            return
 
         for row_idx, row in enumerate(model.circuit.grid):
             for col_idx, tile in enumerate(row):
@@ -73,8 +76,47 @@ class GameView:
                 self.screen.blit(
                     sprite, (col_idx * TILE_SIZE, row_idx * TILE_SIZE))
 
-        if model.circuit is None:
-            return
+        self._draw_blocks(model.circuit)
+
         for car in model.cars:
             surf, rect = car.get_rotated_sprite()
             self.screen.blit(surf, rect)
+
+        # model.race n'existe pas tant que le modèle (partie A) ne le crée pas.
+        race = getattr(model, "race", None)
+        if race is not None:
+            self._draw_hud(race)
+            if race.is_finished():
+                self._draw_winner(race)
+
+    def _draw_blocks(self, circuit) -> None:
+        """Écrit sur chaque case le symbole de son bloc (C, L, B, 1, 2) quand elle en contient un."""
+        for row_idx, row in enumerate(circuit.grid):
+            for col_idx, tile in enumerate(row):
+                block = getattr(tile, "block", None)
+                if block is None:
+                    continue
+                text = self.font.render(block.symbol, True, COLOR_ACCENT)
+                center = (col_idx * TILE_SIZE + TILE_SIZE // 2,
+                          row_idx * TILE_SIZE + TILE_SIZE // 2)
+                self.screen.blit(text, text.get_rect(center=center))
+
+    def _draw_hud(self, race) -> None:
+        """Affiche pour chaque joueur son nombre de tours et ses points de passage franchis."""
+        for i, car in enumerate(race.cars):
+            label = (f"Joueur {i + 1} : tour {race.laps_of(car)}/{race.laps_to_win}"
+                     f"  points {len(race.checkpoints_passed[car])}/{race.checkpoint_count}")
+            text = self.font.render(label, True, COLOR_TEXT)
+            self.screen.blit(text, (10, 10 + i * 30))
+
+    def _draw_winner(self, race) -> None:
+        """Affiche le message de fin de course avec le vainqueur."""
+        number = race.cars.index(race.winner) + 1
+        rect = pygame.Rect(0, 0, 520, 120)
+        rect.center = (WINDOW_WIDTH // 2, 300)
+        pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
+        pygame.draw.rect(self.screen, COLOR_ACCENT, rect, 4, border_radius=8)
+        title = self.font.render(f"Le joueur {number} gagne !", True, COLOR_ACCENT)
+        hint = self.font.render("Échap : retour au menu", True, COLOR_TEXT)
+        self.screen.blit(title, title.get_rect(center=(rect.centerx, rect.centery - 18)))
+        self.screen.blit(hint, hint.get_rect(center=(rect.centerx, rect.centery + 22)))
