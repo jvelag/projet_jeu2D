@@ -1,10 +1,52 @@
 from model.road_tile import RoadTile
 from constants import TILE_SIZE
+from model.terrain import Road, Grass, Dirt, Ice, Void
+
+TERRAIN_LETTERS = {"R": Road, "G": Grass, "D": Dirt, "I": Ice, "V": Void}
 
 CIRCUIT_SPECS = [
-    {"name": "Prairie", "color": (80, 140, 80)},
-    {"name": "Désert", "color": (190, 160, 90)},
-    {"name": "Asphalte", "color": (80, 80, 90)},
+    {"name": "Prairie", "color": (80, 140, 80), "layout": [
+        "RRRRRRRRGGGGGGGG",
+        "RRRRRRRRGGGGGGGG",
+        "RRRRRRRRGGGGGGGG",
+        "RRRRRRRRGGGGGGGG",
+        "RRRRRRRRGGGGGGGG",
+        "RRRRRRRRGGGGGGGG",
+        "IIIIIIIIDDDDDDDD",
+        "IIIIIIIIDDDDDDDD",
+        "IIIIIIIIDDDDDDDD",
+        "IIIIIIIIDDDDDDDD",
+        "IIIIIIIIDDDDDDDD",
+        "IIIIIIIIDDDDDDDD",
+    ]},
+    {"name": "Désert", "color": (190, 160, 90), "layout": [
+        "DDDDDDDDDDDDDDDD",
+        "DRRRRRRRRRRRRRRD",
+        "DRDDDDDDDDDDDDRD",
+        "DRDDDDDDDDDDDDRD",
+        "DRDDDDDDDDDDDDRD",
+        "DRDDDDDDDDDDDDRD",
+        "DRDDDDDDDDDDDDRD",
+        "DRDDDDDDDDDDDDRD",
+        "DRDDDDDDDDDDDDRD",
+        "DRDDDDDDDDDDDDRD",
+        "DRRRRRRRRRRRRRRD",
+        "DDDDDDDDDDDDDDDD",
+    ]},
+    {"name": "Glace", "color": (170, 215, 235), "layout": [
+        "VVVVVVVVVVVVVVVV",
+        "VIIIIIIIIIIIIIIV",
+        "VIRRRRRRRRRRRRIV",
+        "VIRVVVVVVVVVVRIV",
+        "VIRVVVVVVVVVVRIV",
+        "VIRVVVVVVVVVVRIV",
+        "VIRVVVVVVVVVVRIV",
+        "VIRVVVVVVVVVVRIV",
+        "VIRVVVVVVVVVVRIV",
+        "VIRRRRRRRRRRRRIV",
+        "VIIIIIIIIIIIIIIV",
+        "VVVVVVVVVVVVVVVV",
+    ]},
 ]
 
 
