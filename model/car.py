@@ -26,6 +26,8 @@ class Car:
         self.is_drifting: bool = False
         self.color = color
         self.sprite = self.build_sprite()
+        self.respawn_x: float = self.x
+        self.respawn_y: float = self.y
         
     def apply_terrain(self, terrain) -> None:
         """Adopte les propriétés du terrain situé sous la voiture."""
@@ -116,3 +118,13 @@ class Car:
         rotated = pygame.transform.rotate(self.sprite, self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
         return rotated, rect
+    
+    def respawn(self) -> None:
+        """Replace la voiture à son dernier point de passage, à l'arrêt."""
+        self.x = self.respawn_x
+        self.y = self.respawn_y
+        self.speed = 0.0
+        self.vx = 0.0
+        self.vy = 0.0
+        self.steering_angle = 0.0
+        self.is_drifting = False

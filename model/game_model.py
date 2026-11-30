@@ -36,6 +36,8 @@ class GameModel:
             return
         for car in self.cars:
             tile = self.circuit.get_tile_at_pixel(car.x, car.y)
-            if tile is not None:
-                car.apply_terrain(tile.terrain)
+            if tile is None or tile.terrain.is_void:
+                car.respawn()
+                continue
+            car.apply_terrain(tile.terrain)
             car.update_position()
