@@ -2,7 +2,7 @@ from constants import GameState, GRID_ROWS, GRID_COLS
 from model.car import Car
 from model.circuit import Circuit, CIRCUIT_SPECS
 from model.road_tile import RoadTile
-
+from model.terrain import Grass
 
 class GameModel:
 
@@ -19,8 +19,7 @@ class GameModel:
         self.selected_circuit = (self.selected_circuit - 1) % len(CIRCUIT_SPECS)
 
     def load_circuit(self) -> None:
-        color = CIRCUIT_SPECS[self.selected_circuit]["color"]
-        grid = [[RoadTile(col=col_idx, row=row_idx, color=color)
+        grid = [[RoadTile(col=col_idx, row=row_idx, terrain=Grass)
                 for col_idx in range(GRID_COLS)] for row_idx in range(GRID_ROWS)]
         self.circuit = Circuit(grid=grid)
         self.spawn_car()

@@ -1,13 +1,14 @@
 import pygame
 from constants import TILE_SIZE
-
+from model.terrain import Terrain, Road
 
 class RoadTile:
 
-    def __init__(self, col: int, row: int, color: tuple = (80, 80, 90)):
+    def __init__(self, col: int, row: int, terrain: Terrain = Road):
         self.col = col
         self.row = row
-        self.color = color
+        self.terrain = terrain
+        self.color = terrain.color
         self.sprite: pygame.Surface | None = None
 
     def get_sprite(self, tile_size: int = TILE_SIZE) -> pygame.Surface:
