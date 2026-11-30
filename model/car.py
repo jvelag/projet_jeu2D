@@ -37,6 +37,7 @@ class Car:
         self.drift_friction = terrain.drift_friction
 
     def accelerate(self) -> None:
+        """Augmente la vitesse selon l'accélération et la traction du terrain."""
         self.speed += CAR_ACCELERATION * self.traction
 
     def brake(self) -> None:
