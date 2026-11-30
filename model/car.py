@@ -4,7 +4,8 @@ from constants import (
     CAR_ACCELERATION, CAR_WIDTH, CAR_HEIGHT, TILE_SIZE,
     CAR_BRAKING, CAR_MAX_REVERSE_SPEED,
     CAR_MAX_STEERING_ANGLE, CAR_STEERING_SPEED,
-    CAR_STEERING_RETURN_SPEED, CAR_AIR_FRICTION
+    CAR_STEERING_RETURN_SPEED, CAR_AIR_FRICTION,
+    CAR_GRIP, CAR_DRIFT_THRESHOLD, CAR_DRIFT_FRICTION 
 )
 
 
@@ -16,6 +17,9 @@ class Car:
         self.speed: float = 0.0
         self.angle: float = 0.0
         self.steering_angle: float = 0.0 #où sont tournées les roues.
+        self.vx: float = 0.0
+        self.vy: float = 0.0
+        self.is_drifting: bool = False
         self.color = color
         self.sprite = self.build_sprite()
 
@@ -43,24 +47,57 @@ class Car:
             self.steering_angle = min(self.steering_angle + CAR_STEERING_RETURN_SPEED, 0.0)
 
     def update_position(self) -> None:
-        # Les frottements de l'air ralentissent la voiture à chaque image
+        """Met à jour l'orientation, l'état de dérapage, la vitesse et la position."""
+        # Frottements de l'air
         self.speed *= (1 - CAR_AIR_FRICTION)
 
-        """Fait tourner la voiture selon le braquage, puis l'avance dans sa direction."""
-        # La voiture pivote d'autant plus que les roues sont tournées et qu'elle roule vite
+        # L'orientation pivote selon le braquage et la vitesse
         self.angle += self.speed * math.tan(math.radians(self.steering_angle)) / CAR_HEIGHT * 57.3
 
-        # Direction de l'avant de la voiture (angle 0 = vers le haut de l'écran)
-        direction_x = -math.sin(math.radians(self.angle))
-        direction_y = -math.cos(math.radians(self.angle))
+        # Direction du nez, et vitesse voulue dans cette direction
+        nose_x = -math.sin(math.radians(self.angle))
+        nose_y = -math.cos(math.radians(self.angle))
+        target_vx = nose_x * self.speed
+        target_vy = nose_y * self.speed
 
-        self.x += direction_x * self.speed
-        self.y += direction_y * self.speed
+        # Écart entre la direction du nez et la direction réelle de la vitesse
+        sign = 1 if self.speed >= 0 else -1
+        real_speed = math.hypot(self.vx, self.vy)
+        misalignment = 0.0
+        if real_speed > 0.1:
+            cos_angle = (self.vx * nose_x + self.vy * nose_y) * sign / real_speed
+            cos_angle = max(-1.0, min(1.0, cos_angle))
+            misalignment = math.degrees(math.acos(cos_angle))
+
+        # Au-delà du seuil, la voiture dérape
+        self.is_drifting = misalignment > CAR_DRIFT_THRESHOLD
+
+        if not self.is_drifting:
+            # Adhérence : la vitesse suit directement le nez
+            self.vx = target_vx
+            self.vy = target_vy
+        else:
+            # Dérapage : la vitesse rattrape lentement le nez, et le terrain freine
+            self.vx += (target_vx - self.vx) * CAR_GRIP
+            self.vy += (target_vy - self.vy) * CAR_GRIP
+            self.vx *= (1 - CAR_DRIFT_FRICTION)
+            self.vy *= (1 - CAR_DRIFT_FRICTION)
+            # La vitesse « le long du nez » est mise à jour pour rester cohérente
+            self.speed = self.vx * nose_x + self.vy * nose_y
+        
+        self.x += self.vx
+        self.y += self.vy
 
     def build_sprite(self) -> pygame.Surface:
+        """Dessine la voiture (nez vers le haut) avec un pare-brise pour repérer l'avant."""
         surf = pygame.Surface((CAR_WIDTH, CAR_HEIGHT), pygame.SRCALPHA)
-        pygame.draw.rect(surf, self.color, (0, 0, CAR_WIDTH,
-                         CAR_HEIGHT), border_radius=5)
+        # Carrosserie
+        pygame.draw.rect(surf, self.color, (0, 0, CAR_WIDTH, CAR_HEIGHT),
+                         border_radius=5)
+        # Pare-brise, près de l'avant (en haut)
+        pygame.draw.rect(surf, (200, 230, 255),
+                         (4, 8, CAR_WIDTH - 8, 12), border_radius=3)
+        pygame.draw.rect(surf, (255, 255, 100), (4, 0, CAR_WIDTH - 8, 4))
         return surf
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
