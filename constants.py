@@ -17,6 +17,7 @@ CAR_AIR_FRICTION = 0.01   # part de la vitesse perdue à chaque image
 CAR_GRIP = 0.01  # part de l'écart d'alignement rattrapée à chaque image (0 = glisse toujours, 1 = jamais de dérapage)
 CAR_DRIFT_THRESHOLD = 3.0   # écart nez/vitesse (en degrés) au-delà duquel la voiture dérape
 CAR_DRIFT_FRICTION = 0.03   # part de la vitesse perdue à chaque image en dérapage
+CAR_TRACTION = 1.0   # coefficient multiplicateur de l'accélération et du freinage
 
 CAR_WIDTH = 30
 CAR_HEIGHT = 50

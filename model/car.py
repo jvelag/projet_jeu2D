@@ -5,13 +5,14 @@ from constants import (
     CAR_BRAKING, CAR_MAX_REVERSE_SPEED,
     CAR_MAX_STEERING_ANGLE, CAR_STEERING_SPEED,
     CAR_STEERING_RETURN_SPEED, CAR_AIR_FRICTION,
-    CAR_GRIP, CAR_DRIFT_THRESHOLD, CAR_DRIFT_FRICTION 
+    CAR_GRIP, CAR_DRIFT_THRESHOLD, CAR_DRIFT_FRICTION, CAR_TRACTION
 )
 
 
 class Car:
 
     def __init__(self, start_col: int, start_row: int,color: tuple = (255, 0, 0)):
+        self.traction: float = CAR_TRACTION
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.speed: float = 0.0
@@ -24,10 +25,11 @@ class Car:
         self.sprite = self.build_sprite()
 
     def accelerate(self) -> None:
-        self.speed += CAR_ACCELERATION
+        self.speed += CAR_ACCELERATION * self.traction
 
     def brake(self) -> None:
-        self.speed = max(self.speed - CAR_BRAKING, -CAR_MAX_REVERSE_SPEED)
+        self.speed = max(self.speed - CAR_BRAKING * self.traction,
+                         -CAR_MAX_REVERSE_SPEED)
     
     def steer_left(self) -> None:
         """Tourne les roues vers la gauche, jusqu'à la butée."""
