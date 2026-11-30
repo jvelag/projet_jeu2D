@@ -13,6 +13,9 @@ class Car:
 
     def __init__(self, start_col: int, start_row: int,color: tuple = (255, 0, 0)):
         self.traction: float = CAR_TRACTION
+        self.grip: float = CAR_GRIP
+        self.drift_threshold: float = CAR_DRIFT_THRESHOLD
+        self.drift_friction: float = CAR_DRIFT_FRICTION
         self.x = start_col * TILE_SIZE + TILE_SIZE // 2
         self.y = start_row * TILE_SIZE + TILE_SIZE // 2
         self.speed: float = 0.0
@@ -23,6 +26,13 @@ class Car:
         self.is_drifting: bool = False
         self.color = color
         self.sprite = self.build_sprite()
+        
+    def apply_terrain(self, terrain) -> None:
+        """Adopte les propriétés du terrain situé sous la voiture."""
+        self.traction = terrain.traction
+        self.grip = terrain.grip
+        self.drift_threshold = terrain.drift_threshold
+        self.drift_friction = terrain.drift_friction
 
     def accelerate(self) -> None:
         self.speed += CAR_ACCELERATION * self.traction
@@ -72,7 +82,7 @@ class Car:
             misalignment = math.degrees(math.acos(cos_angle))
 
         # Au-delà du seuil, la voiture dérape
-        self.is_drifting = misalignment > CAR_DRIFT_THRESHOLD
+        self.is_drifting = misalignment > self.drift_threshold
 
         if not self.is_drifting:
             # Adhérence : la vitesse suit directement le nez
@@ -80,10 +90,10 @@ class Car:
             self.vy = target_vy
         else:
             # Dérapage : la vitesse rattrape lentement le nez, et le terrain freine
-            self.vx += (target_vx - self.vx) * CAR_GRIP
-            self.vy += (target_vy - self.vy) * CAR_GRIP
-            self.vx *= (1 - CAR_DRIFT_FRICTION)
-            self.vy *= (1 - CAR_DRIFT_FRICTION)
+            self.vx += (target_vx - self.vx) * self.grip
+            self.vy += (target_vy - self.vy) * self.grip
+            self.vx *= (1 - self.drift_friction)
+            self.vy *= (1 - self.drift_friction)
             # La vitesse « le long du nez » est mise à jour pour rester cohérente
             self.speed = self.vx * nose_x + self.vy * nose_y
         
