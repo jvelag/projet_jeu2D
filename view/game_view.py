@@ -1,6 +1,8 @@
 import pygame
+import random
+import math
 from constants import (
-    WINDOW_WIDTH, TILE_SIZE,
+    WINDOW_WIDTH, WINDOW_HEIGHT, TILE_SIZE,
     COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
     GameState
 )
@@ -11,11 +13,31 @@ from model.circuit import CIRCUIT_SPECS
 class GameView:
 
     def __init__(self, screen: pygame.Surface):
+        """Prépare les polices et le fond dégradé, créés une seule fois."""
         self.screen = screen
         self.font = pygame.font.SysFont("Arial", 24)
+        self.small_font = pygame.font.SysFont("Arial", 18)
+        self.title_font = pygame.font.SysFont("Arial", 84, bold=True)
+        self.button_font = pygame.font.SysFont("Arial", 30, bold=True)
+        self.background = self._build_background()
+        self.menu_time = 0.0
+        self.speed_lines = [
+            [random.randint(0, WINDOW_WIDTH), random.randint(0, WINDOW_HEIGHT),
+             random.randint(40, 140), random.uniform(14, 34)]
+            for _ in range(45)
+        ]
 
+    def _build_background(self) -> pygame.Surface:
+        """Crée un fond dégradé vertical, du bleu nuit au violet sombre."""
+        bg = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
+        for y in range(WINDOW_HEIGHT):
+            t = y / WINDOW_HEIGHT
+            color = (int(15 + 45 * t), int(15 + 15 * t), int(45 + 60 * t))
+            pygame.draw.line(bg, color, (0, y), (WINDOW_WIDTH, y))
+        return bg
+    
     def draw(self, model: GameModel) -> None:
-        self.screen.fill(COLOR_BG)
+        self.screen.blit(self.background, (0, 0))
         if model.state == GameState.MENU:
             self._draw_menu(model)
         elif model.state == GameState.CIRCUIT_SELECT:
@@ -46,24 +68,38 @@ class GameView:
             self.screen.blit(text_surf, text_surf.get_rect(
                 midleft=(swatch.right + 15, rect.centery)))
 
+    def _draw_text_shadow(self, text: str, font, color, center) -> None:
+        """Écrit un texte centré avec une ombre portée."""
+        shadow = font.render(text, True, (0, 0, 0))
+        self.screen.blit(shadow, shadow.get_rect(center=(center[0] + 4, center[1] + 4)))
+        surf = font.render(text, True, color)
+        self.screen.blit(surf, surf.get_rect(center=center))
+
+    def _draw_button(self, label: str, rect: pygame.Rect, highlighted: bool) -> None:
+        """Dessine un bouton arrondi, mis en valeur s'il est actif."""
+        fill = (50, 50, 90) if highlighted else COLOR_PANEL
+        border = COLOR_ACCENT if highlighted else COLOR_PANEL_BORDER
+        pygame.draw.rect(self.screen, fill, rect, border_radius=14)
+        pygame.draw.rect(self.screen, border, rect, 3, border_radius=14)
+        text = self.button_font.render(label, True,
+                                       COLOR_ACCENT if highlighted else COLOR_TEXT)
+        self.screen.blit(text, text.get_rect(center=rect.center))
+
     def _draw_menu(self, model: GameModel) -> None:
+        """Dessine le menu principal : titre, boutons et rappel des touches."""
+        self._draw_menu_scene()
         cx = WINDOW_WIDTH // 2
+        self._draw_text_shadow("KART RACER", self.title_font, COLOR_ACCENT, (cx, 170))
+        sub = self.font.render("Course de voitures 2D à deux joueurs", True, COLOR_TEXT)
+        self.screen.blit(sub, sub.get_rect(center=(cx, 240)))
 
-        title_surf = self.font.render(
-            "Jeu de course 2D", True, COLOR_ACCENT)
-        self.screen.blit(title_surf, title_surf.get_rect(center=(cx, 160)))
+        self._draw_button("JOUER  (Entrée)", pygame.Rect(cx - 190, 330, 380, 64), True)
+        self._draw_button("QUITTER  (Échap)", pygame.Rect(cx - 190, 420, 380, 64), False)
 
-        options = [("JOUER (Enter)", GameState.RACING),
-                   ("QUITTER (Escape)", None)]
-        for i, (label, _) in enumerate(options):
-            y = 320 + i * 80
-            rect = pygame.Rect(cx - 140, y - 25, 280, 50)
-            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
-            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER,
-                             rect, 2, border_radius=8)
-            text_surf = self.font.render(
-                label, True, COLOR_ACCENT if i == 0 else COLOR_TEXT)
-            self.screen.blit(text_surf, text_surf.get_rect(center=rect.center))
+        p1 = self.small_font.render("Joueur 1 : Z Q S D (ou W A)", True, (255, 120, 120))
+        p2 = self.small_font.render("Joueur 2 : flèches", True, (120, 170, 255))
+        self.screen.blit(p1, p1.get_rect(center=(cx, 620)))
+        self.screen.blit(p2, p2.get_rect(center=(cx, 650)))
 
     def _draw_racing(self, model: GameModel) -> None:
         """Dessine le circuit, les blocs, les voitures, puis l'affichage de course (tours, vainqueur)."""
@@ -120,3 +156,51 @@ class GameView:
         hint = self.font.render("Échap : retour au menu", True, COLOR_TEXT)
         self.screen.blit(title, title.get_rect(center=(rect.centerx, rect.centery - 18)))
         self.screen.blit(hint, hint.get_rect(center=(rect.centerx, rect.centery + 22)))
+
+
+    def _draw_menu_scene(self) -> None:
+        """Dessine un décor animé : route en perspective, traits de vitesse, deux voitures."""
+        self.menu_time += 1
+        horizon = 330
+        cx = WINDOW_WIDTH // 2
+
+        # Ciel et sol
+        pygame.draw.rect(self.screen, (25, 20, 60), (0, 0, WINDOW_WIDTH, horizon))
+        pygame.draw.rect(self.screen, (20, 90, 50), (0, horizon, WINDOW_WIDTH, WINDOW_HEIGHT - horizon))
+
+        # Route en trapèze
+        pygame.draw.polygon(self.screen, (55, 55, 65), [
+            (cx - 60, horizon), (cx + 60, horizon),
+            (cx + 520, WINDOW_HEIGHT), (cx - 520, WINDOW_HEIGHT)])
+
+        # Bandes centrales qui défilent
+        for i in range(10):
+            p = ((i / 10) + self.menu_time * 0.012) % 1.0
+            y = horizon + (WINDOW_HEIGHT - horizon) * (p ** 2)
+            w = 3 + 14 * (p ** 2)
+            h = 6 + 50 * (p ** 2)
+            pygame.draw.rect(self.screen, (240, 240, 240), (cx - w / 2, y, w, h))
+
+        # Traits de vitesse sur les côtés
+        for line in self.speed_lines:
+            line[1] += line[3]
+            if line[1] > WINDOW_HEIGHT:
+                line[0] = random.randint(0, WINDOW_WIDTH)
+                line[1] = -line[2]
+            pygame.draw.line(self.screen, (200, 200, 255),
+                             (line[0], line[1]), (line[0], line[1] + line[2]), 2)
+
+        # Deux voitures vues de derrière, qui bougent légèrement
+        sway = math.sin(self.menu_time * 0.05) * 14
+        self._draw_rear_car(cx - 140 + sway, 560, (230, 40, 40))
+        self._draw_rear_car(cx + 140 - sway, 580, (40, 110, 255))
+
+    def _draw_rear_car(self, x: float, y: float, color: tuple) -> None:
+        """Dessine une voiture vue de derrière (carrosserie, vitre, roues, feux)."""
+        pygame.draw.rect(self.screen, (15, 15, 15), (x - 62, y + 28, 22, 34), border_radius=5)
+        pygame.draw.rect(self.screen, (15, 15, 15), (x + 40, y + 28, 22, 34), border_radius=5)
+        pygame.draw.rect(self.screen, color, (x - 55, y - 20, 110, 60), border_radius=14)
+        pygame.draw.rect(self.screen, (170, 210, 240), (x - 38, y - 38, 76, 28), border_radius=8)
+        pygame.draw.rect(self.screen, color, (x - 40, y - 42, 80, 12), border_radius=6)
+        pygame.draw.rect(self.screen, (255, 40, 40), (x - 50, y + 4, 24, 10), border_radius=3)
+        pygame.draw.rect(self.screen, (255, 40, 40), (x + 26, y + 4, 24, 10), border_radius=3)
