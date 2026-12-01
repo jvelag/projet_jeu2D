@@ -10,8 +10,11 @@ from constants import (
 
 
 class Car:
+    """Voiture d'un joueur : position, vitesse, braquage et état de dérapage."""
+
 
     def __init__(self, start_col: int, start_row: int,color: tuple = (255, 0, 0)):
+        """Crée la voiture au centre de sa case de départ, à l'arrêt."""
         self.traction: float = CAR_TRACTION
         self.grip: float = CAR_GRIP
         self.drift_threshold: float = CAR_DRIFT_THRESHOLD
@@ -30,7 +33,7 @@ class Car:
         self.respawn_y: float = self.y
         
     def apply_terrain(self, terrain) -> None:
-        """Adopte les propriétés du terrain situé sous la voiture."""
+        """Adopte la traction, le grip, le seuil et le frottement du terrain sous la voiture."""
         self.traction = terrain.traction
         self.grip = terrain.grip
         self.drift_threshold = terrain.drift_threshold
@@ -41,6 +44,8 @@ class Car:
         self.speed += CAR_ACCELERATION * self.traction
 
     def brake(self) -> None:
+        """Réduit la vitesse, jusqu'à la vitesse maximale en marche arrière."""
+
         self.speed = max(self.speed - CAR_BRAKING * self.traction,
                          -CAR_MAX_REVERSE_SPEED)
     
@@ -116,6 +121,7 @@ class Car:
         return surf
 
     def get_rotated_sprite(self) -> tuple[pygame.Surface, pygame.Rect]:
+        """Renvoie l'image tournée selon l'orientation, et sa position à l'écran."""
         rotated = pygame.transform.rotate(self.sprite, self.angle)
         rect = rotated.get_rect(center=(int(self.x), int(self.y)))
         return rotated, rect
