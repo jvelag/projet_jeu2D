@@ -7,7 +7,7 @@ from constants import (
     GameState
 )
 from model.game_model import GameModel
-from model.circuit import CIRCUIT_SPECS
+from model.circuit import CIRCUIT_SPECS, TERRAIN_LETTERS
 
 
 class GameView:
@@ -26,7 +26,8 @@ class GameView:
              random.randint(40, 140), random.uniform(14, 34)]
             for _ in range(45)
         ]
-
+        self.overlay = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
+        self.overlay.fill((0, 0, 20, 170))
     def _build_background(self) -> pygame.Surface:
         """Crée un fond dégradé vertical, du bleu nuit au violet sombre."""
         bg = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
@@ -46,28 +47,57 @@ class GameView:
             self._draw_racing(model)
         pygame.display.flip()
 
+    BLOCK_PREVIEW_COLORS = {
+        "L": (255, 255, 255), "C": (255, 210, 0), "c": (255, 210, 0),
+        "B": (255, 140, 0), "1": (230, 40, 40), "2": (40, 110, 255),
+    }
+
+    def _draw_preview(self, layout: list, x: int, y: int, size: int = 9) -> None:
+        """Dessine une miniature du circuit : une petite case colorée par lettre."""
+        for row_idx, line in enumerate(layout):
+            for col_idx, letter in enumerate(line):
+                if letter in TERRAIN_LETTERS:
+                    color = TERRAIN_LETTERS[letter].color
+                elif letter in self.BLOCK_PREVIEW_COLORS:
+                    color = self.BLOCK_PREVIEW_COLORS[letter]
+                else:
+                    color = TERRAIN_LETTERS["R"].color
+                pygame.draw.rect(self.screen, color,
+                                 (x + col_idx * size, y + row_idx * size, size, size))
+        width, height = len(layout[0]) * size, len(layout) * size
+        pygame.draw.rect(self.screen, COLOR_PANEL_BORDER,
+                         (x, y, width, height), 2)
+
     def _draw_circuit_select(self, model: GameModel) -> None:
+        """Dessine une carte par circuit (aperçu, nom, tours) sur le décor animé."""
+        self._draw_menu_scene()
+        self.screen.blit(self.overlay, (0, 0))
         cx = WINDOW_WIDTH // 2
+        self._draw_text_shadow("CHOISIS TON CIRCUIT", self.button_font,
+                               COLOR_ACCENT, (cx, 60))
 
-        title_surf = self.font.render(
-            "Choisissez un circuit (Haut/Bas, Enter)", True, COLOR_ACCENT)
-        self.screen.blit(title_surf, title_surf.get_rect(center=(cx, 160)))
-
+        card_h, gap = 130, 12
+        top = 110
         for i, spec in enumerate(CIRCUIT_SPECS):
             selected = i == model.selected_circuit
-            rect = pygame.Rect(cx - 140, 295 + i * 80, 280, 50)
-            pygame.draw.rect(self.screen, COLOR_PANEL, rect, border_radius=8)
-            pygame.draw.rect(self.screen,
-                             COLOR_ACCENT if selected else COLOR_PANEL_BORDER,
-                             rect, 2, border_radius=8)
-            swatch = pygame.Rect(rect.x + 10, rect.y + 10, 30, 30)
-            pygame.draw.rect(self.screen, spec["color"], swatch,
-                             border_radius=4)
-            text_surf = self.font.render(
-                spec["name"], True, COLOR_ACCENT if selected else COLOR_TEXT)
-            self.screen.blit(text_surf, text_surf.get_rect(
-                midleft=(swatch.right + 15, rect.centery)))
+            rect = pygame.Rect(cx - 300, top + i * (card_h + gap), 600, card_h)
+            fill = (50, 50, 90) if selected else COLOR_PANEL
+            border = COLOR_ACCENT if selected else COLOR_PANEL_BORDER
+            pygame.draw.rect(self.screen, fill, rect, border_radius=14)
+            pygame.draw.rect(self.screen, border, rect, 3, border_radius=14)
 
+            self._draw_preview(spec["layout"], rect.x + 15, rect.y + 11)
+
+            name_color = COLOR_ACCENT if selected else COLOR_TEXT
+            name = self.button_font.render(spec["name"], True, name_color)
+            self.screen.blit(name, (rect.x + 190, rect.y + 28))
+            laps = self.font.render(f"{spec.get('laps', 3)} tours", True, COLOR_TEXT)
+            self.screen.blit(laps, (rect.x + 190, rect.y + 78))
+
+        hint = self.small_font.render(
+            "↑ ↓ : choisir    Entrée : jouer    Échap : retour", True, COLOR_TEXT)
+        self.screen.blit(hint, hint.get_rect(center=(cx, WINDOW_HEIGHT - 30)))
+        
     def _draw_text_shadow(self, text: str, font, color, center) -> None:
         """Écrit un texte centré avec une ombre portée."""
         shadow = font.render(text, True, (0, 0, 0))
