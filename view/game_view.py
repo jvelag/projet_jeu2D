@@ -28,6 +28,9 @@ class GameView:
         ]
         self.overlay = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
         self.overlay.fill((0, 0, 20, 170))
+        self.hud_big_font = pygame.font.SysFont("Arial", 34, bold=True)
+        self.player_colors = [(230, 40, 40), (40, 110, 255)]
+
     def _build_background(self) -> pygame.Surface:
         """Crée un fond dégradé vertical, du bleu nuit au violet sombre."""
         bg = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
@@ -97,7 +100,7 @@ class GameView:
         hint = self.small_font.render(
             "↑ ↓ : choisir    Entrée : jouer    Échap : retour", True, COLOR_TEXT)
         self.screen.blit(hint, hint.get_rect(center=(cx, WINDOW_HEIGHT - 30)))
-        
+
     def _draw_text_shadow(self, text: str, font, color, center) -> None:
         """Écrit un texte centré avec une ombre portée."""
         shadow = font.render(text, True, (0, 0, 0))
@@ -168,12 +171,50 @@ class GameView:
                 self.screen.blit(text, text.get_rect(center=center))
 
     def _draw_hud(self, race) -> None:
-        """Affiche pour chaque joueur son nombre de tours et ses points de passage franchis."""
+        """Affiche un panneau par joueur : tours, progression, état de dérapage."""
+        width, height, margin = 300, 96, 12
         for i, car in enumerate(race.cars):
-            label = (f"Joueur {i + 1} : tour {race.laps_of(car)}/{race.laps_to_win}"
-                     f"  points {len(race.checkpoints_passed[car])}/{race.checkpoint_count}")
-            text = self.font.render(label, True, COLOR_TEXT)
-            self.screen.blit(text, (10, 10 + i * 30))
+            x = margin if i == 0 else WINDOW_WIDTH - width - margin
+            rect = pygame.Rect(x, margin, width, height)
+            color = self.player_colors[i]
+
+            # Fond semi-transparent
+            panel = pygame.Surface(rect.size, pygame.SRCALPHA)
+            pygame.draw.rect(panel, (0, 0, 20, 185), panel.get_rect(), border_radius=12)
+            self.screen.blit(panel, rect)
+            pygame.draw.rect(self.screen, color, rect, 3, border_radius=12)
+
+            # Pastille de couleur et nom du joueur
+            pygame.draw.circle(self.screen, color, (rect.x + 24, rect.y + 24), 10)
+            name = self.font.render(f"Joueur {i + 1}", True, COLOR_TEXT)
+            self.screen.blit(name, (rect.x + 44, rect.y + 10))
+
+            # Tours en grand, à droite
+            laps = self.hud_big_font.render(
+                f"{min(race.laps_of(car) + 1, race.laps_to_win)}/{race.laps_to_win}",
+                True, COLOR_ACCENT)
+            self.screen.blit(laps, laps.get_rect(topright=(rect.right - 14, rect.y + 6)))
+            tour_label = self.small_font.render("TOUR", True, COLOR_TEXT)
+            self.screen.blit(tour_label, tour_label.get_rect(topright=(rect.right - 14, rect.y + 44)))
+
+            # Barre de progression des points de passage
+            total = max(race.checkpoint_count, 1)
+            done = len(race.checkpoints_passed[car])
+            bar = pygame.Rect(rect.x + 14, rect.y + 52, 180, 12)
+            pygame.draw.rect(self.screen, (50, 50, 70), bar, border_radius=6)
+            if done:
+                fill = bar.copy()
+                fill.width = int(bar.width * done / total)
+                pygame.draw.rect(self.screen, color, fill, border_radius=6)
+            pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, bar, 1, border_radius=6)
+            cp = self.small_font.render(f"Points de passage {done}/{race.checkpoint_count}",
+                                        True, COLOR_TEXT)
+            self.screen.blit(cp, (rect.x + 14, rect.y + 70))
+
+            # Indicateur de dérapage
+            if car.is_drifting:
+                tag = self.small_font.render("DÉRAPAGE", True, (255, 140, 0))
+                self.screen.blit(tag, (rect.x + 14, rect.y + 34))
 
     def _draw_winner(self, race) -> None:
         """Affiche le message de fin de course avec le vainqueur."""
