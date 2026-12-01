@@ -5,7 +5,21 @@ from model.terrain import Road, Grass, Dirt, Ice, Void
 TERRAIN_LETTERS = {"R": Road, "G": Grass, "D": Dirt, "I": Ice, "V": Void}
 
 CIRCUIT_SPECS = [
-    {"name": "Prairie", "color": (80, 140, 80), "layout": [
+    {"name": "Boucle", "color": (80, 80, 90), "laps": 3, "layout": [
+        "GGGGGGGGGGGGGGGG",
+        "GRRRRRRRCRRRRRRG",
+        "GRRRBRRRcRRRRRRG",
+        "GRRGGGGGGGGGGIIG",
+        "GRRGGGGGGGGGGIIG",
+        "GLLGGGGGGGGGGRRG",
+        "GRRGGGGGGGGGGCcG",
+        "G12GGGGGGGGGGRRG",
+        "GRRGGGGGGGGGGRRG",
+        "GRRRDDRRCRRRRRRG",
+        "GRRRDDRRcRRRRRRG",
+        "GGGGGGGGGGGGGGGG",
+    ]},
+    {"name": "Tests terrains", "color": (80, 140, 80), "layout": [
         "RRRRRRRRGGGGGGGG",
         "RRRRRRRRGGGGGGGG",
         "RRRRRRRRGGGGGGGG",

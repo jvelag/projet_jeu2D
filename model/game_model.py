@@ -28,6 +28,7 @@ class GameModel:
         grid = []
         starts = {}
         checkpoint_count = 0
+        last_checkpoint = 0        
         for row_idx, line in enumerate(layout):
             row = []
             for col_idx, letter in enumerate(line):
@@ -38,8 +39,11 @@ class GameModel:
                     block = StartBlock(int(letter) - 1)
                     starts[block.player_index] = (col_idx, row_idx)
                 elif letter == "C":
-                    block = Checkpoint(checkpoint_count)
+                    last_checkpoint = checkpoint_count
+                    block = Checkpoint(last_checkpoint)
                     checkpoint_count += 1
+                elif letter == "c":
+                    block = Checkpoint(last_checkpoint)
                 elif letter == "L":
                     block = FinishLine()
                 elif letter == "B":
@@ -48,7 +52,8 @@ class GameModel:
             grid.append(row)
         self.circuit = Circuit(grid=grid)
         self.spawn_cars(starts)
-        self.race = RaceCoordinator(self.cars, checkpoint_count)
+        laps = CIRCUIT_SPECS[self.selected_circuit].get("laps", 3)
+        self.race = RaceCoordinator(self.cars, checkpoint_count, laps)
 
     def spawn_cars(self, starts: dict) -> None:
         """Place les deux voitures sur leurs blocs de départ (ou en (7, 1) et (8, 1) par défaut)."""
