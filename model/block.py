@@ -41,7 +41,7 @@ class Checkpoint(Block):
 
 
 class FinishLine(Block):
-    """Ligne d'arrivée (notée « L ») : elle compte un tour si tous les points de passage sont franchis."""
+    """Ligne d'arrivée (notée « L ») : compte un tour si tous les points de passage sont passés."""
 
     symbol = "L"
 
