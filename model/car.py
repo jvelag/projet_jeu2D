@@ -135,3 +135,7 @@ class Car:
         self.vy = 0.0
         self.steering_angle = 0.0
         self.is_drifting = False
+        
+    def boost(self, bonus: float) -> None:
+        """Donne un coup d'accélération à la voiture (bloc de boost)."""
+        self.speed += bonus
