@@ -22,20 +22,7 @@ CIRCUIT_SPECS = [
         "GRRRDDRRcRRRRRRG",
         "GGGGGGGGGGGGGGGG",
     ]},
-    {"name": "Tests terrains", "color": (80, 140, 80), "layout": [
-        "RRRRRRRRGGGGGGGG",
-        "RRRRRRRRGGGGGGGG",
-        "RRRRRRRRGGGGGGGG",
-        "RRRRRRRRGGGGGGGG",
-        "RRRRRRRRGGGGGGGG",
-        "RRRRRRRRGGGGGGGG",
-        "IIIIIIIIDDDDDDDD",
-        "IIIIIIIIDDDDDDDD",
-        "IIIIIIIIDDDDDDDD",
-        "IIIIIIIIDDDDDDDD",
-        "IIIIIIIIDDDDDDDD",
-        "IIIIIIIIDDDDDDDD",
-    ]},
+   
     {"name": "Désert", "color": (190, 160, 90), "layout": [
         "DDDDDDDDDDDDDDDD",
         "DRRRRRRRRRRRRRRD",
