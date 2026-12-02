@@ -12,6 +12,7 @@ from model.circuit import CIRCUIT_SPECS, TERRAIN_LETTERS
 
 class GameView:
     """Vue du jeu : dessine à l'écran le menu, le choix du circuit et la course."""
+    """Vue pygame : dessine les menus, le circuit, les voitures et l'affichage de course."""
 
     def __init__(self, screen: pygame.Surface):
         """Prépare les polices et le fond dégradé, créés une seule fois."""
@@ -40,9 +41,9 @@ class GameView:
             color = (int(15 + 45 * t), int(15 + 15 * t), int(45 + 60 * t))
             pygame.draw.line(bg, color, (0, y), (WINDOW_WIDTH, y))
         return bg
-    
+
     def draw(self, model: GameModel) -> None:
-        """Dessine l'écran correspondant à l'état du modèle, puis l'affiche."""
+        """Dessine l'écran qui correspond à l'état du jeu (menu, choix du circuit, course)."""
         self.screen.blit(self.background, (0, 0))
         if model.state == GameState.MENU:
             self._draw_menu(model)
@@ -137,7 +138,7 @@ class GameView:
         self.screen.blit(p2, p2.get_rect(center=(cx, 650)))
 
     def _draw_racing(self, model: GameModel) -> None:
-        """Dessine le circuit, les blocs, les voitures, puis l'affichage de course (tours, vainqueur)."""
+        """Dessine le circuit, les blocs, les voitures, puis le HUD et le vainqueur."""
         if model.circuit is None:
             return
 
@@ -153,18 +154,17 @@ class GameView:
             surf, rect = car.get_rotated_sprite()
             self.screen.blit(surf, rect)
 
-        # model.race n'existe pas tant que le modèle (partie A) ne le crée pas.
-        race = getattr(model, "race", None)
+        race = model.race
         if race is not None:
             self._draw_hud(race)
             if race.is_finished():
                 self._draw_winner(race)
 
     def _draw_blocks(self, circuit) -> None:
-        """Écrit sur chaque case le symbole de son bloc (C, L, B, 1, 2) quand elle en contient un."""
+        """Écrit sur chaque case le symbole de son bloc (C, L, B, 1, 2), s'il y en a un."""
         for row_idx, row in enumerate(circuit.grid):
             for col_idx, tile in enumerate(row):
-                block = getattr(tile, "block", None)
+                block = tile.block
                 if block is None:
                     continue
                 text = self.font.render(block.symbol, True, COLOR_ACCENT)
@@ -197,7 +197,8 @@ class GameView:
                 True, COLOR_ACCENT)
             self.screen.blit(laps, laps.get_rect(topright=(rect.right - 14, rect.y + 6)))
             tour_label = self.small_font.render("TOUR", True, COLOR_TEXT)
-            self.screen.blit(tour_label, tour_label.get_rect(topright=(rect.right - 14, rect.y + 44)))
+            self.screen.blit(tour_label,
+                             tour_label.get_rect(topright=(rect.right - 14, rect.y + 44)))
 
             # Barre de progression des points de passage
             total = max(race.checkpoint_count, 1)
@@ -230,7 +231,6 @@ class GameView:
         self.screen.blit(title, title.get_rect(center=(rect.centerx, rect.centery - 18)))
         self.screen.blit(hint, hint.get_rect(center=(rect.centerx, rect.centery + 22)))
 
-
     def _draw_menu_scene(self) -> None:
         """Dessine un décor animé : route en perspective, traits de vitesse, deux voitures."""
         self.menu_time += 1
@@ -239,7 +239,8 @@ class GameView:
 
         # Ciel et sol
         pygame.draw.rect(self.screen, (25, 20, 60), (0, 0, WINDOW_WIDTH, horizon))
-        pygame.draw.rect(self.screen, (20, 90, 50), (0, horizon, WINDOW_WIDTH, WINDOW_HEIGHT - horizon))
+        pygame.draw.rect(self.screen, (20, 90, 50),
+                         (0, horizon, WINDOW_WIDTH, WINDOW_HEIGHT - horizon))
 
         # Route en trapèze
         pygame.draw.polygon(self.screen, (55, 55, 65), [

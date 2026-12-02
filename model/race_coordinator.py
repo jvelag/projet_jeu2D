@@ -36,6 +36,7 @@ class RaceCoordinator:
 
     def update(self, circuit) -> None:
         """Met à jour la course pour une frame (à appeler une fois par frame, pendant la course).
+
         Un bloc n'agit qu'à l'entrée sur sa case : rester sur la même case ne compte pas deux fois.
         Args:
             circuit: le circuit, utilisé pour trouver la case sous chaque voiture.
@@ -73,7 +74,7 @@ class RaceCoordinator:
                 boost(block.bonus)
 
     def _cross_finish_line(self, car) -> None:
-        """Compte un tour si tous les points de passage ont été franchis, et désigne le vainqueur."""
+        """Compte un tour si tous les points de passage sont franchis, et désigne le vainqueur."""
         if len(self.checkpoints_passed[car]) < self.checkpoint_count:
             return
         self.laps[car] += 1
