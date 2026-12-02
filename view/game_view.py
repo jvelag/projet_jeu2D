@@ -11,6 +11,7 @@ from model.circuit import CIRCUIT_SPECS, TERRAIN_LETTERS
 
 
 class GameView:
+    """Vue du jeu : dessine à l'écran le menu, le choix du circuit et la course."""
 
     def __init__(self, screen: pygame.Surface):
         """Prépare les polices et le fond dégradé, créés une seule fois."""
@@ -41,6 +42,7 @@ class GameView:
         return bg
     
     def draw(self, model: GameModel) -> None:
+        """Dessine l'écran correspondant à l'état du modèle, puis l'affiche."""
         self.screen.blit(self.background, (0, 0))
         if model.state == GameState.MENU:
             self._draw_menu(model)
