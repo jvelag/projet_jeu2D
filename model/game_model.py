@@ -1,15 +1,17 @@
-from constants import GameState, GRID_ROWS, GRID_COLS
+from constants import GameState
 from model.car import Car
-from model.circuit import Circuit, CIRCUIT_SPECS
-from model.road_tile import RoadTile
 from model.circuit import Circuit, CIRCUIT_SPECS, TERRAIN_LETTERS
+from model.road_tile import RoadTile
 from model.block import StartBlock, Checkpoint, FinishLine, Boost
 from model.race_coordinator import RaceCoordinator
 from model.terrain import Road
 
+
 class GameModel:
+    """Modèle central : état du jeu, circuit choisi, voitures et suivi de la course."""
 
     def __init__(self):
+        """Prépare un modèle au menu, sans circuit ni voiture."""
         self.race: RaceCoordinator | None = None
         self.state: str = GameState.MENU
         self.circuit: Circuit | None = None
@@ -17,9 +19,11 @@ class GameModel:
         self.selected_circuit: int = 0
 
     def select_next_circuit(self) -> None:
+        """Passe au circuit suivant de la liste (retour au premier après le dernier)."""
         self.selected_circuit = (self.selected_circuit + 1) % len(CIRCUIT_SPECS)
 
     def select_previous_circuit(self) -> None:
+        """Passe au circuit précédent de la liste (retour au dernier avant le premier)."""
         self.selected_circuit = (self.selected_circuit - 1) % len(CIRCUIT_SPECS)
 
     def load_circuit(self) -> None:
@@ -28,7 +32,7 @@ class GameModel:
         grid = []
         starts = {}
         checkpoint_count = 0
-        last_checkpoint = 0        
+        last_checkpoint = 0
         for row_idx, line in enumerate(layout):
             row = []
             for col_idx, letter in enumerate(line):
@@ -63,6 +67,7 @@ class GameModel:
                      Car(col2, row2, color=(0, 100, 255))]
 
     def update(self) -> None:
+        """Avance le jeu d'une image : terrain sous chaque voiture, déplacement, vide, course."""
         if self.state != GameState.RACING or self.circuit is None:
             return
         for car in self.cars:
