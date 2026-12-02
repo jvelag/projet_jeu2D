@@ -69,7 +69,7 @@ class GameView:
         scale = min(win_w / WINDOW_WIDTH, win_h / WINDOW_HEIGHT)
         size = (max(1, int(WINDOW_WIDTH * scale)), max(1, int(WINDOW_HEIGHT * scale)))
         scaled = pygame.transform.smoothscale(self.screen, size)
-        self.window.fill((0, 0, 0))
+        self.window.fill((15, 15, 45))
         self.window.blit(scaled, ((win_w - size[0]) // 2, (win_h - size[1]) // 2))
         pygame.display.flip()
 
