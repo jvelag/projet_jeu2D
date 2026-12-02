@@ -6,7 +6,7 @@ class Terrain:
         name: nom affiché.
         color: couleur de la case (RGB).
         traction: facilité à accélérer et freiner (1.0 = maximale).
-        grip: vitesse à laquelle la trajectoire rattrape le nez en dérapage.
+        grip: coefficient qui détermine à quelle vitesse la direction de la voiture s'aligne avec sa vitesse réelle pendant un dérapage.
         drift_threshold: écart nez/vitesse (en degrés) qui déclenche le dérapage.
         drift_friction: part de la vitesse perdue par image en dérapage.
         is_void: vrai si la voiture doit être téléportée en touchant ce terrain.
