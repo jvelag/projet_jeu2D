@@ -64,6 +64,20 @@ CIRCUIT_SPECS = [
         "VIIIIIIIIIIIIIIV",
         "VVVVVVVVVVVVVVVV",
     ]},
+    {"name": "Forêt", "color": (50, 110, 60), "laps": 3, "layout": [
+        "GGGGGGGGGGGGGGGG",
+        "GDDRRRRCRRRRRRRG",
+        "GRRRBRRRcRRRRRRG",
+        "GDRGGGGGGGGGGIIG",
+        "GDRGGGGGGGGGGIIG",
+        "GLLGGGGGGGGGGRRG",
+        "GRRGGGGGGGGGGCcG",
+        "G12GGGGGGGGGGBRG",
+        "GRRGGGGGGGGGGRRG",
+        "GRRRDDRRCRRRRRRG",
+        "GRRRDDRRcRRRRRRG",
+        "GGGGGGGGGGGGGGGG",
+    ]},
 ]
 
 
