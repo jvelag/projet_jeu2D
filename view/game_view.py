@@ -126,20 +126,44 @@ class GameView:
         self.screen.blit(text, text.get_rect(center=rect.center))
 
     def _draw_menu(self, model: GameModel) -> None:
-        """Dessine le menu principal : titre, boutons et rappel des touches."""
+        """Dessine le menu principal en s'adaptant à la taille de la fenêtre."""
+        width, height = self.screen.get_size()
+        cx = width // 2
+
         self._draw_menu_scene()
-        cx = WINDOW_WIDTH // 2
-        self._draw_text_shadow("KART RACER", self.title_font, COLOR_ACCENT, (cx, 170))
-        sub = self.font.render("Course de voitures 2D à deux joueurs", True, COLOR_TEXT)
-        self.screen.blit(sub, sub.get_rect(center=(cx, 240)))
 
-        self._draw_button("JOUER  (Entrée)", pygame.Rect(cx - 190, 330, 380, 64), True)
-        self._draw_button("QUITTER  (Échap)", pygame.Rect(cx - 190, 420, 380, 64), False)
+        self._draw_text_shadow(
+            "KART RACER", self.title_font, COLOR_ACCENT,
+            (cx, int(height * 0.22))
+        )
 
-        p1 = self.small_font.render("Joueur 1 : Z Q S D (ou W A)", True, (255, 120, 120))
-        p2 = self.small_font.render("Joueur 2 : flèches", True, (120, 170, 255))
-        self.screen.blit(p1, p1.get_rect(center=(cx, 620)))
-        self.screen.blit(p2, p2.get_rect(center=(cx, 650)))
+        sub = self.font.render(
+            "Course de voitures 2D à deux joueurs", True, COLOR_TEXT
+        )
+        self.screen.blit(
+            sub, sub.get_rect(center=(cx, int(height * 0.32)))
+        )
+
+        self._draw_button(
+            "JOUER  (Entrée)",
+            pygame.Rect(cx - 190, int(height * 0.43), 380, 64),
+            True
+        )
+        self._draw_button(
+            "QUITTER  (Échap)",
+            pygame.Rect(cx - 190, int(height * 0.55), 380, 64),
+            False
+        )
+
+        p1 = self.small_font.render(
+            "Joueur 1 : Z Q S D (ou W A)", True, (255, 120, 120)
+        )
+        p2 = self.small_font.render(
+            "Joueur 2 : flèches", True, (120, 170, 255)
+        )
+
+        self.screen.blit(p1, p1.get_rect(center=(cx, int(height * 0.82))))
+        self.screen.blit(p2, p2.get_rect(center=(cx, int(height * 0.86))))
 
     def _draw_racing(self, model: GameModel) -> None:
         """Dessine le circuit et les voitures en adaptant leur taille à la fenêtre."""
@@ -265,42 +289,63 @@ class GameView:
         self.screen.blit(hint, hint.get_rect(center=(rect.centerx, rect.centery + 22)))
 
     def _draw_menu_scene(self) -> None:
-        """Dessine un décor animé : route en perspective, traits de vitesse, deux voitures."""
+        """Dessine le décor animé en s'adaptant à la taille de la fenêtre."""
         self.menu_time += 1
-        horizon = 330
-        cx = WINDOW_WIDTH // 2
+
+        width, height = self.screen.get_size()
+        cx = width // 2
+        horizon = int(height * 0.43)
 
         # Ciel et sol
-        pygame.draw.rect(self.screen, (25, 20, 60), (0, 0, WINDOW_WIDTH, horizon))
+        pygame.draw.rect(self.screen, (25, 20, 60),
+                         (0, 0, width, horizon))
         pygame.draw.rect(self.screen, (20, 90, 50),
-                         (0, horizon, WINDOW_WIDTH, WINDOW_HEIGHT - horizon))
+                         (0, horizon, width, height - horizon))
 
         # Route en trapèze
         pygame.draw.polygon(self.screen, (55, 55, 65), [
-            (cx - 60, horizon), (cx + 60, horizon),
-            (cx + 520, WINDOW_HEIGHT), (cx - 520, WINDOW_HEIGHT)])
+            (cx - 60, horizon),
+            (cx + 60, horizon),
+            (cx + width * 0.5, height),
+            (cx - width * 0.5, height)
+        ])
 
         # Bandes centrales qui défilent
         for i in range(10):
             p = ((i / 10) + self.menu_time * 0.012) % 1.0
-            y = horizon + (WINDOW_HEIGHT - horizon) * (p ** 2)
+            y = horizon + (height - horizon) * (p ** 2)
             w = 3 + 14 * (p ** 2)
             h = 6 + 50 * (p ** 2)
-            pygame.draw.rect(self.screen, (240, 240, 240), (cx - w / 2, y, w, h))
+            pygame.draw.rect(
+                self.screen, (240, 240, 240),
+                (cx - w / 2, y, w, h)
+            )
 
-        # Traits de vitesse sur les côtés
+        # Traits de vitesse
+        if not hasattr(self, "menu_size") or self.menu_size != (width, height):
+            self.menu_size = (width, height)
+            self.speed_lines = [
+                [random.randint(0, width), random.randint(0, height),
+                 random.randint(40, 140), random.uniform(14, 34)]
+                for _ in range(45)
+            ]
+
         for line in self.speed_lines:
             line[1] += line[3]
-            if line[1] > WINDOW_HEIGHT:
-                line[0] = random.randint(0, WINDOW_WIDTH)
+            if line[1] > height:
+                line[0] = random.randint(0, width)
                 line[1] = -line[2]
-            pygame.draw.line(self.screen, (200, 200, 255),
-                             (line[0], line[1]), (line[0], line[1] + line[2]), 2)
 
-        # Deux voitures vues de derrière, qui bougent légèrement
+            pygame.draw.line(
+                self.screen, (200, 200, 255),
+                (line[0], line[1]),
+                (line[0], line[1] + line[2]), 2
+            )
+
+        # Deux voitures vues de derrière
         sway = math.sin(self.menu_time * 0.05) * 14
-        self._draw_rear_car(cx - 140 + sway, 560, (230, 40, 40))
-        self._draw_rear_car(cx + 140 - sway, 580, (40, 110, 255))
+        self._draw_rear_car(cx - 140 + sway, int(height * 0.73), (230, 40, 40))
+        self._draw_rear_car(cx + 140 - sway, int(height * 0.76), (40, 110, 255))
 
     def _draw_rear_car(self, x: float, y: float, color: tuple) -> None:
         """Dessine une voiture vue de derrière (carrosserie, vitre, roues, feux)."""
