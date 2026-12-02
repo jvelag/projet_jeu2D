@@ -1,6 +1,6 @@
 """Blocs posés sur les cases du circuit : départ, points de passage, arrivée, boost."""
 
-BOOST_BONUS = 1.5  # bonus d'accélération donné par un bloc de boost
+BOOST_BONUS = 3.0  # bonus d'accélération donné par un bloc de boost
 
 
 class Block:
