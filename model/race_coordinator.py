@@ -64,6 +64,7 @@ class RaceCoordinator:
             if tile is not None and hasattr(car, "respawn_x"):
                 car.respawn_x = tile.col * TILE_SIZE + TILE_SIZE // 2
                 car.respawn_y = tile.row * TILE_SIZE + TILE_SIZE // 2
+                car.respawn_angle = car.angle
         elif isinstance(block, FinishLine):
             self._cross_finish_line(car)
         elif isinstance(block, Boost):
