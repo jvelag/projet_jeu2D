@@ -1,8 +1,6 @@
-from abc import ABC
 
-
-class Terrain(ABC):
-    """Classe de base (abstraite) d'un type de terrain.
+class Terrain:
+    """Classe de base représentant les propriétés communes aux terrains.
 
     Attributs communs à tous les terrains :
         name: nom affiché.
