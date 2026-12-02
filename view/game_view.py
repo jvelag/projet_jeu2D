@@ -3,7 +3,7 @@ import random
 import math
 from constants import (
     WINDOW_WIDTH, WINDOW_HEIGHT, TILE_SIZE,
-    COLOR_BG, COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
+    COLOR_TEXT, COLOR_ACCENT, COLOR_PANEL, COLOR_PANEL_BORDER,
     GameState
 )
 from model.game_model import GameModel
@@ -11,20 +11,28 @@ from model.circuit import CIRCUIT_SPECS, TERRAIN_LETTERS
 
 
 class GameView:
-    """Vue du jeu : dessine à l'écran le menu, le choix du circuit et la course."""
-    """Vue pygame : dessine les menus, le circuit, les voitures et l'affichage de course."""
+    """Vue pygame : dessine les menus, le circuit, les voitures et l'affichage de course.
+
+    Tout est dessiné sur une image fixe de WINDOW_WIDTH x WINDOW_HEIGHT, qui est
+    ensuite agrandie dans la fenêtre (redimensionnable) sans être déformée.
+    """
+
+    # Couleur de chaque lettre de bloc dans la miniature du circuit.
+    BLOCK_PREVIEW_COLORS = {
+        "L": (255, 255, 255), "C": (255, 210, 0), "c": (255, 210, 0),
+        "B": (255, 140, 0), "1": (230, 40, 40), "2": (40, 110, 255),
+    }
 
     def __init__(self, screen: pygame.Surface):
-        """Prépare les polices et le fond dégradé, créés une seule fois."""
-        self.screen = screen
-        self.tile_size = min(
-    screen.get_width() // 16,
-    screen.get_height() // 12
-)
+        """Prépare l'image de dessin, les polices et le fond, créés une seule fois."""
+        self.window = screen
+        self.screen = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
         self.font = pygame.font.SysFont("Arial", 24)
         self.small_font = pygame.font.SysFont("Arial", 18)
         self.title_font = pygame.font.SysFont("Arial", 84, bold=True)
         self.button_font = pygame.font.SysFont("Arial", 30, bold=True)
+        self.hud_big_font = pygame.font.SysFont("Arial", 34, bold=True)
+        self.player_colors = [(230, 40, 40), (40, 110, 255)]
         self.background = self._build_background()
         self.menu_time = 0.0
         self.speed_lines = [
@@ -34,8 +42,6 @@ class GameView:
         ]
         self.overlay = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
         self.overlay.fill((0, 0, 20, 170))
-        self.hud_big_font = pygame.font.SysFont("Arial", 34, bold=True)
-        self.player_colors = [(230, 40, 40), (40, 110, 255)]
 
     def _build_background(self) -> pygame.Surface:
         """Crée un fond dégradé vertical, du bleu nuit au violet sombre."""
@@ -47,7 +53,7 @@ class GameView:
         return bg
 
     def draw(self, model: GameModel) -> None:
-        """Dessine l'écran qui correspond à l'état du jeu (menu, choix du circuit, course)."""
+        """Dessine l'écran qui correspond à l'état du jeu, puis l'affiche dans la fenêtre."""
         self.screen.blit(self.background, (0, 0))
         if model.state == GameState.MENU:
             self._draw_menu(model)
@@ -55,12 +61,17 @@ class GameView:
             self._draw_circuit_select(model)
         elif model.state == GameState.RACING:
             self._draw_racing(model)
-        pygame.display.flip()
+        self._present()
 
-    BLOCK_PREVIEW_COLORS = {
-        "L": (255, 255, 255), "C": (255, 210, 0), "c": (255, 210, 0),
-        "B": (255, 140, 0), "1": (230, 40, 40), "2": (40, 110, 255),
-    }
+    def _present(self) -> None:
+        """Agrandit l'image fixe dans la fenêtre, sans la déformer, puis l'affiche."""
+        win_w, win_h = self.window.get_size()
+        scale = min(win_w / WINDOW_WIDTH, win_h / WINDOW_HEIGHT)
+        size = (max(1, int(WINDOW_WIDTH * scale)), max(1, int(WINDOW_HEIGHT * scale)))
+        scaled = pygame.transform.smoothscale(self.screen, size)
+        self.window.fill((0, 0, 0))
+        self.window.blit(scaled, ((win_w - size[0]) // 2, (win_h - size[1]) // 2))
+        pygame.display.flip()
 
     def _draw_preview(self, layout: list, x: int, y: int, size: int = 9) -> None:
         """Dessine une miniature du circuit : une petite case colorée par lettre."""
@@ -79,17 +90,16 @@ class GameView:
                          (x, y, width, height), 2)
 
     def _draw_circuit_select(self, model: GameModel) -> None:
-        """Dessine une carte par circuit (aperçu, nom, tours) sur le décor animé."""
+        """Dessine une carte par circuit (aperçu, nom, tours), à la taille adaptée au nombre de circuits."""
         self._draw_menu_scene()
-        overlay = pygame.Surface(self.screen.get_size(), pygame.SRCALPHA)
-        overlay.fill((0, 0, 20, 170))
-        self.screen.blit(overlay, (0, 0))
+        self.screen.blit(self.overlay, (0, 0))
         cx = WINDOW_WIDTH // 2
         self._draw_text_shadow("CHOISIS TON CIRCUIT", self.button_font,
-                               COLOR_ACCENT, (cx, 60))
+                               COLOR_ACCENT, (cx, 55))
 
-        card_h, gap = 130, 12
-        top = 110
+        count, gap, top = len(CIRCUIT_SPECS), 10, 100
+        card_h = min(130, (WINDOW_HEIGHT - top - 60 - gap * (count - 1)) // count)
+        size = max(4, (card_h - 20) // 12)
         for i, spec in enumerate(CIRCUIT_SPECS):
             selected = i == model.selected_circuit
             rect = pygame.Rect(cx - 300, top + i * (card_h + gap), 600, card_h)
@@ -98,13 +108,14 @@ class GameView:
             pygame.draw.rect(self.screen, fill, rect, border_radius=14)
             pygame.draw.rect(self.screen, border, rect, 3, border_radius=14)
 
-            self._draw_preview(spec["layout"], rect.x + 15, rect.y + 11)
-
+            self._draw_preview(spec["layout"], rect.x + 15,
+                               rect.y + (card_h - 12 * size) // 2, size)
+            text_x = rect.x + 15 + 16 * size + 25
             name_color = COLOR_ACCENT if selected else COLOR_TEXT
             name = self.button_font.render(spec["name"], True, name_color)
-            self.screen.blit(name, (rect.x + 190, rect.y + 28))
+            self.screen.blit(name, (text_x, rect.centery - 34))
             laps = self.font.render(f"{spec.get('laps', 3)} tours", True, COLOR_TEXT)
-            self.screen.blit(laps, (rect.x + 190, rect.y + 78))
+            self.screen.blit(laps, (text_x, rect.centery + 6))
 
         hint = self.small_font.render(
             "↑ ↓ : choisir    Entrée : jouer    Échap : retour", True, COLOR_TEXT)
@@ -128,7 +139,7 @@ class GameView:
         self.screen.blit(text, text.get_rect(center=rect.center))
 
     def _draw_menu(self, model: GameModel) -> None:
-        """Dessine le menu principal en s'adaptant à la taille de la fenêtre."""
+        """Dessine le menu principal : décor animé, titre, boutons et rappel des touches."""
         width, height = self.screen.get_size()
         cx = width // 2
 
@@ -138,13 +149,10 @@ class GameView:
             "KART RACER", self.title_font, COLOR_ACCENT,
             (cx, int(height * 0.22))
         )
-
         sub = self.font.render(
             "Course de voitures 2D à deux joueurs", True, COLOR_TEXT
         )
-        self.screen.blit(
-            sub, sub.get_rect(center=(cx, int(height * 0.32)))
-        )
+        self.screen.blit(sub, sub.get_rect(center=(cx, int(height * 0.32))))
 
         self._draw_button(
             "JOUER  (Entrée)",
@@ -163,12 +171,11 @@ class GameView:
         p2 = self.small_font.render(
             "Joueur 2 : flèches", True, (120, 170, 255)
         )
-
         self.screen.blit(p1, p1.get_rect(center=(cx, int(height * 0.82))))
         self.screen.blit(p2, p2.get_rect(center=(cx, int(height * 0.86))))
 
     def _draw_racing(self, model: GameModel) -> None:
-        """Dessine le circuit et les voitures en adaptant leur taille à la fenêtre."""
+        """Dessine le circuit, les blocs, les voitures, le HUD et le vainqueur."""
         if model.circuit is None:
             return
 
@@ -177,7 +184,6 @@ class GameView:
             screen_width // model.circuit.cols,
             screen_height // model.circuit.rows
         )
-
         scale = tile_size / TILE_SIZE
         offset_x = (screen_width - model.circuit.cols * tile_size) // 2
         offset_y = (screen_height - model.circuit.rows * tile_size) // 2
@@ -196,20 +202,19 @@ class GameView:
 
         # Dessin des voitures avec la même mise à l'échelle
         for car in model.cars:
-            surf, rect = car.get_rotated_sprite()
+            surf, _ = car.get_rotated_sprite()
             new_size = (
                 max(1, int(surf.get_width() * scale)),
                 max(1, int(surf.get_height() * scale))
             )
             surf = pygame.transform.scale(surf, new_size)
-
             center = (
                 offset_x + int(car.x * scale),
                 offset_y + int(car.y * scale)
             )
-            rect = surf.get_rect(center=center)
-            self.screen.blit(surf, rect)
+            self.screen.blit(surf, surf.get_rect(center=center))
 
+        # HUD et vainqueur, si la course existe
         race = model.race
         if race is not None:
             self._draw_hud(race)
@@ -291,7 +296,7 @@ class GameView:
         self.screen.blit(hint, hint.get_rect(center=(rect.centerx, rect.centery + 22)))
 
     def _draw_menu_scene(self) -> None:
-        """Dessine le décor animé en s'adaptant à la taille de la fenêtre."""
+        """Dessine le décor animé : route en perspective, traits de vitesse, deux voitures."""
         self.menu_time += 1
 
         width, height = self.screen.get_size()
@@ -299,10 +304,8 @@ class GameView:
         horizon = int(height * 0.43)
 
         # Ciel et sol
-        pygame.draw.rect(self.screen, (25, 20, 60),
-                         (0, 0, width, horizon))
-        pygame.draw.rect(self.screen, (20, 90, 50),
-                         (0, horizon, width, height - horizon))
+        pygame.draw.rect(self.screen, (25, 20, 60), (0, 0, width, horizon))
+        pygame.draw.rect(self.screen, (20, 90, 50), (0, horizon, width, height - horizon))
 
         # Route en trapèze
         pygame.draw.polygon(self.screen, (55, 55, 65), [
@@ -318,33 +321,18 @@ class GameView:
             y = horizon + (height - horizon) * (p ** 2)
             w = 3 + 14 * (p ** 2)
             h = 6 + 50 * (p ** 2)
-            pygame.draw.rect(
-                self.screen, (240, 240, 240),
-                (cx - w / 2, y, w, h)
-            )
+            pygame.draw.rect(self.screen, (240, 240, 240), (cx - w / 2, y, w, h))
 
         # Traits de vitesse
-        if not hasattr(self, "menu_size") or self.menu_size != (width, height):
-            self.menu_size = (width, height)
-            self.speed_lines = [
-                [random.randint(0, width), random.randint(0, height),
-                 random.randint(40, 140), random.uniform(14, 34)]
-                for _ in range(45)
-            ]
-
         for line in self.speed_lines:
             line[1] += line[3]
             if line[1] > height:
                 line[0] = random.randint(0, width)
                 line[1] = -line[2]
+            pygame.draw.line(self.screen, (200, 200, 255),
+                             (line[0], line[1]), (line[0], line[1] + line[2]), 2)
 
-            pygame.draw.line(
-                self.screen, (200, 200, 255),
-                (line[0], line[1]),
-                (line[0], line[1] + line[2]), 2
-            )
-
-        # Deux voitures vues de derrière
+        # Deux voitures vues de derrière, qui bougent légèrement
         sway = math.sin(self.menu_time * 0.05) * 14
         self._draw_rear_car(cx - 140 + sway, int(height * 0.73), (230, 40, 40))
         self._draw_rear_car(cx + 140 - sway, int(height * 0.76), (40, 110, 255))
