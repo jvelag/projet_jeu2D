@@ -81,7 +81,9 @@ class GameView:
     def _draw_circuit_select(self, model: GameModel) -> None:
         """Dessine une carte par circuit (aperçu, nom, tours) sur le décor animé."""
         self._draw_menu_scene()
-        self.screen.blit(self.overlay, (0, 0))
+        overlay = pygame.Surface(self.screen.get_size(), pygame.SRCALPHA)
+        overlay.fill((0, 0, 20, 170))
+        self.screen.blit(overlay, (0, 0))
         cx = WINDOW_WIDTH // 2
         self._draw_text_shadow("CHOISIS TON CIRCUIT", self.button_font,
                                COLOR_ACCENT, (cx, 60))
