@@ -14,7 +14,10 @@ class GameController:
 
     def __init__(self):
         """Ouvre la fenêtre et crée le modèle, la vue et le lecteur de clavier."""
-        self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+        self.screen = pygame.display.set_mode(
+    (WINDOW_WIDTH, WINDOW_HEIGHT),
+    pygame.RESIZABLE
+)
         self.clock = pygame.time.Clock()
         self.model = GameModel()
         self.view = GameView(self.screen)
