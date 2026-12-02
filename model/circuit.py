@@ -68,7 +68,12 @@ CIRCUIT_SPECS = [
 
 
 class Circuit:
-    """Grille de cases d'un circuit, avec des méthodes pour retrouver une case."""
+    """Représente un circuit sous forme de grille 2D.
+
+    Chaque case de la grille correspond à un terrain ou à un bloc.
+    La classe permet de récupérer une case à partir de ses coordonnées
+    et de connaître les dimensions du circuit.
+    """
 
     def __init__(self, grid: list[list[RoadTile]]):
         """Mémorise la grille et calcule son nombre de lignes et de colonnes."""
