@@ -31,6 +31,7 @@ class Car:
         self.sprite = self.build_sprite()
         self.respawn_x: float = self.x
         self.respawn_y: float = self.y
+        self.respawn_angle: float = 0.0 
         
     def apply_terrain(self, terrain) -> None:
         """Adopte la traction, le grip, le seuil et le frottement du terrain sous la voiture."""
@@ -127,9 +128,10 @@ class Car:
         return rotated, rect
     
     def respawn(self) -> None:
-        """Replace la voiture à son dernier point de passage, à l'arrêt."""
+        """Replace la voiture à son dernier point de passage, à l'arrêt, orientée comme au départ."""
         self.x = self.respawn_x
         self.y = self.respawn_y
+        self.angle = self.respawn_angle
         self.speed = 0.0
         self.vx = 0.0
         self.vy = 0.0
