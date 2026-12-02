@@ -14,8 +14,6 @@ pip install -r requirements.txt
 python main.py
 ```
 
-
-
 ## Commandes
 
 **Menus**
@@ -35,6 +33,25 @@ python main.py
 | Tourner à gauche    | Q ou A   | Flèche gauche |
 | Tourner à droite    | D        | Flèche droite |
 
+## Règles du jeu
+
+- Deux joueurs s'affrontent sur le même clavier. Chaque voiture part de son bloc de départ (`1` ou `2`).
+- Pour gagner un tour, il faut passer par **tous les points de passage** (`C`) du circuit, puis franchir la **ligne d'arrivée** (`L`). Passer la ligne d'arrivée sans avoir franchi tous les points de passage ne compte pas.
+- Le premier joueur qui termine le nombre de tours du circuit (3 par défaut) gagne la course.
+- Un bloc de **boost** (`B`) donne un coup d'accélération à la voiture qui passe dessus.
+- Si une voiture tombe dans le **vide**, elle est replacée à son dernier point de passage.
+- Chaque **terrain** change la conduite :
+
+| Terrain | Effet                                                          |
+| ------- | -------------------------------------------------------------- |
+| Route   | Bonne traction, la voiture dérape difficilement.               |
+| Herbe   | Traction moyenne, dérapage plus facile.                        |
+| Terre   | Traction moyenne, dérapage très facile.                        |
+| Glace   | Très faible traction, la voiture dérape presque tout le temps. |
+| Vide    | La voiture est téléportée à son dernier point de passage.      |
+
+- Le **dérapage** se déclenche quand la direction de la voiture s'écarte trop de sa vitesse réelle. Pendant le dérapage, la voiture perd de la vitesse.
+
 ## Organisation du code
 
 - `main.py` : point d'entrée.
@@ -48,3 +65,14 @@ python main.py
   - `game_model.py` : état global du jeu.
 - `view/game_view.py` : affichage pygame (menus, circuit, voitures, blocs, tours, vainqueur).
 - `controller/` : boucle de jeu, événements clavier (`game_controller.py`, `input_handler.py`).
+
+## Déclaration d'utilisation des outils d'IA
+
+Nous avons utilisé des outils d'IA dans le cadre de ce projet pour les tâches suivantes :
+
+- **Pour traduire ou expliquer le sujet** : oui.
+- **Pour nous aider dans la phase de conception** : non.
+- **Pour écrire du code** : oui.
+- **Pour le débogage** : oui.
+- **Pour écrire des commentaires et des docstrings** : oui.
+- **Pour dessiner le diagramme de classes UML** : non. 

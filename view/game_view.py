@@ -90,7 +90,8 @@ class GameView:
                          (x, y, width, height), 2)
 
     def _draw_circuit_select(self, model: GameModel) -> None:
-        """Dessine une carte par circuit (aperçu, nom, tours), à la taille adaptée au nombre de circuits."""
+        """Dessine une carte par circuit (aperçu, nom, tours), 
+        à la taille adaptée au nombre de circuits."""
         self._draw_menu_scene()
         self.screen.blit(self.overlay, (0, 0))
         cx = WINDOW_WIDTH // 2
