@@ -17,6 +17,10 @@ class GameView:
     def __init__(self, screen: pygame.Surface):
         """Prépare les polices et le fond dégradé, créés une seule fois."""
         self.screen = screen
+        self.tile_size = min(
+    screen.get_width() // 16,
+    screen.get_height() // 12
+)
         self.font = pygame.font.SysFont("Arial", 24)
         self.small_font = pygame.font.SysFont("Arial", 18)
         self.title_font = pygame.font.SysFont("Arial", 84, bold=True)
@@ -138,20 +142,46 @@ class GameView:
         self.screen.blit(p2, p2.get_rect(center=(cx, 650)))
 
     def _draw_racing(self, model: GameModel) -> None:
-        """Dessine le circuit, les blocs, les voitures, puis le HUD et le vainqueur."""
+        """Dessine le circuit et les voitures en adaptant leur taille à la fenêtre."""
         if model.circuit is None:
             return
 
+        screen_width, screen_height = self.screen.get_size()
+        tile_size = min(
+            screen_width // model.circuit.cols,
+            screen_height // model.circuit.rows
+        )
+
+        scale = tile_size / TILE_SIZE
+        offset_x = (screen_width - model.circuit.cols * tile_size) // 2
+        offset_y = (screen_height - model.circuit.rows * tile_size) // 2
+
+        # Dessin du circuit
         for row_idx, row in enumerate(model.circuit.grid):
             for col_idx, tile in enumerate(row):
-                sprite = tile.get_sprite(TILE_SIZE)
+                sprite = tile.get_sprite(tile_size)
                 self.screen.blit(
-                    sprite, (col_idx * TILE_SIZE, row_idx * TILE_SIZE))
+                    sprite,
+                    (offset_x + col_idx * tile_size,
+                     offset_y + row_idx * tile_size)
+                )
 
-        self._draw_blocks(model.circuit)
+        self._draw_blocks(model.circuit, tile_size, offset_x, offset_y)
 
+        # Dessin des voitures avec la même mise à l'échelle
         for car in model.cars:
             surf, rect = car.get_rotated_sprite()
+            new_size = (
+                max(1, int(surf.get_width() * scale)),
+                max(1, int(surf.get_height() * scale))
+            )
+            surf = pygame.transform.scale(surf, new_size)
+
+            center = (
+                offset_x + int(car.x * scale),
+                offset_y + int(car.y * scale)
+            )
+            rect = surf.get_rect(center=center)
             self.screen.blit(surf, rect)
 
         race = model.race
@@ -160,16 +190,19 @@ class GameView:
             if race.is_finished():
                 self._draw_winner(race)
 
-    def _draw_blocks(self, circuit) -> None:
-        """Écrit sur chaque case le symbole de son bloc (C, L, B, 1, 2), s'il y en a un."""
+    def _draw_blocks(self, circuit, tile_size, offset_x, offset_y) -> None:
+        """Dessine les symboles des blocs au centre de chaque case."""
         for row_idx, row in enumerate(circuit.grid):
             for col_idx, tile in enumerate(row):
                 block = tile.block
                 if block is None:
                     continue
+
                 text = self.font.render(block.symbol, True, COLOR_ACCENT)
-                center = (col_idx * TILE_SIZE + TILE_SIZE // 2,
-                          row_idx * TILE_SIZE + TILE_SIZE // 2)
+                center = (
+                    offset_x + col_idx * tile_size + tile_size // 2,
+                    offset_y + row_idx * tile_size + tile_size // 2
+                )
                 self.screen.blit(text, text.get_rect(center=center))
 
     def _draw_hud(self, race) -> None:
