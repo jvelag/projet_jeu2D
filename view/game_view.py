@@ -230,21 +230,51 @@ class GameView:
                 self._draw_winner(race)
 
     def _draw_blocks(self, circuit, tile_size, offset_x, offset_y) -> None:
-        """Dessine les différents blocs du circuit."""
+        """Dessine les blocs en tenant compte de leur orientation."""
         for row_idx, row in enumerate(circuit.grid):
             for col_idx, tile in enumerate(row):
                 block = tile.block
+
                 if block is None:
                     continue
+
                 x = offset_x + col_idx * tile_size
                 y = offset_y + row_idx * tile_size
+
                 rect = pygame.Rect(x, y, tile_size, tile_size)
-                if block.symbol == "L":
-                    self._draw_finish_line(rect)
-                elif block.symbol == "B":
-                    self._draw_boost(rect)
-                elif block.symbol == "C":
-                    self._draw_checkpoint(rect)
+
+                if block.symbol in "LBC":
+                    # Création d'une surface transparente
+                    surface = pygame.Surface(
+                        (tile_size, tile_size), pygame.SRCALPHA
+                    )
+
+                    # Sauvegarde de la surface principale
+                    original_screen = self.screen
+                    self.screen = surface
+
+                    local_rect = surface.get_rect()
+
+                    # Dessin du bloc
+                    if block.symbol == "L":
+                        self._draw_finish_line(local_rect)
+
+                    elif block.symbol == "B":
+                        self._draw_boost(local_rect)
+
+                    elif block.symbol == "C":
+                        self._draw_checkpoint(local_rect)
+
+                    # Restauration de la surface principale
+                    self.screen = original_screen
+
+                    # Rotation du bloc
+                    surface = pygame.transform.rotate(surface, block.angle)
+
+                    self.screen.blit(
+                        surface, surface.get_rect(center=rect.center)
+                    )
+
                 else:
                     text = self.font.render(block.symbol, True, COLOR_ACCENT)
                     self.screen.blit(text, text.get_rect(center=rect.center))

@@ -27,34 +27,31 @@ class StartBlock(Block):
 
 
 class Checkpoint(Block):
-    """Point de passage (noté « C ») : à franchir tous avant la ligne d'arrivée."""
+    """Point de passage à franchir avant la ligne d'arrivée."""
 
     symbol = "C"
 
-    def __init__(self, index: int):
-        """Crée un point de passage.
-
-        Args:
-            index: numéro du point de passage dans le circuit (à partir de 0).
-        """
+    def __init__(self, index: int, angle: int = 0):
+        """Initialise le numéro et l'orientation du checkpoint."""
         self.index = index
+        self.angle = angle
 
 
 class FinishLine(Block):
-    """Ligne d'arrivée (notée « L ») : compte un tour si tous les points de passage sont passés."""
+    """Ligne d'arrivée permettant de compter les tours."""
 
     symbol = "L"
 
+    def __init__(self, angle: int = 0):
+        """Initialise l'orientation de la ligne d'arrivée."""
+        self.angle = angle
 
 class Boost(Block):
-    """Bloc de boost (noté « B ») : donne un bonus d'accélération à la voiture."""
+    """Bloc donnant un bonus d'accélération à la voiture."""
 
     symbol = "B"
 
-    def __init__(self, bonus: float = BOOST_BONUS):
-        """Crée un bloc de boost.
-
-        Args:
-            bonus: valeur du bonus d'accélération donné à la voiture.
-        """
+    def __init__(self, bonus: float = BOOST_BONUS, angle: int = 0):
+        """Initialise le bonus et l'orientation du boost."""
         self.bonus = bonus
+        self.angle = angle

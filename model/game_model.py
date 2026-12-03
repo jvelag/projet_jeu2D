@@ -27,33 +27,57 @@ class GameModel:
         self.selected_circuit = (self.selected_circuit - 1) % len(CIRCUIT_SPECS)
 
     def load_circuit(self) -> None:
-        """Construit la grille depuis les lettres du circuit choisi, puis lance la course."""
+        """Construit la grille depuis les lettres du circuit choisi."""
         layout = CIRCUIT_SPECS[self.selected_circuit]["layout"]
         grid = []
         starts = {}
         checkpoint_count = 0
         last_checkpoint = 0
+
         for row_idx, line in enumerate(layout):
             row = []
+
             for col_idx, letter in enumerate(line):
                 terrain, block = Road, None
+
                 if letter in TERRAIN_LETTERS:
                     terrain = TERRAIN_LETTERS[letter]
+
                 elif letter in "12":
                     block = StartBlock(int(letter) - 1)
                     starts[block.player_index] = (col_idx, row_idx)
-                elif letter == "C":
+
+                # Checkpoints horizontaux ou verticaux
+                elif letter in "CP":
                     last_checkpoint = checkpoint_count
-                    block = Checkpoint(last_checkpoint)
+                    angle = 90 if letter == "P" else 0
+                    block = Checkpoint(last_checkpoint, angle)
                     checkpoint_count += 1
-                elif letter == "c":
-                    block = Checkpoint(last_checkpoint)
-                elif letter == "L":
-                    block = FinishLine()
-                elif letter == "B":
-                    block = Boost()
+
+                elif letter in "cp":
+                    angle = 90 if letter == "p" else 0
+                    block = Checkpoint(last_checkpoint, angle)
+
+                # Orientation de la ligne d'arrivée
+                elif letter in "LF":
+                    angle = 90 if letter == "F" else 0
+                    block = FinishLine(angle)
+
+                # Orientation des boosts
+                elif letter in "B^>v<":
+                    angles = {
+                        "B": 0,
+                        "^": 0,
+                        ">": -90,
+                        "v": 180,
+                        "<": 90
+                    }
+                    block = Boost(angle=angles[letter])
+
                 row.append(RoadTile(col_idx, row_idx, terrain, block))
+
             grid.append(row)
+
         self.circuit = Circuit(grid=grid)
         self.spawn_cars(starts)
         laps = CIRCUIT_SPECS[self.selected_circuit].get("laps", 3)
