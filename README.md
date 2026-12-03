@@ -35,7 +35,7 @@ python main.py
 
 ## Règles du jeu
 
-- Deux joueurs s'affrontent sur le même clavier. Chaque voiture part de son bloc de départ (`1` ou `2`).
+- Deux joueurs s'affrontent sur le même clavier. Chaque voiture part de son bloc de départ (`1` ou `2`) à la fin du compte à rebours.
 - Pour gagner un tour, il faut passer par **tous les points de passage** (`C`) du circuit, puis franchir la **ligne d'arrivée** (`L`). Passer la ligne d'arrivée sans avoir franchi tous les points de passage ne compte pas.
 - Le premier joueur qui termine le nombre de tours du circuit (3 par défaut) gagne la course.
 - Un bloc de **boost** (`B`) donne un coup d'accélération à la voiture qui passe dessus.
