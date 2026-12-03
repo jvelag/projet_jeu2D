@@ -52,7 +52,7 @@ class GameView:
             pygame.draw.line(bg, color, (0, y), (WINDOW_WIDTH, y))
         return bg
 
-    def draw(self, model: GameModel, countdown_text=None) -> None:
+    def draw(self, model: GameModel, countdown_text=None, race_time=0) -> None:
         """Dessine l'écran qui correspond à l'état du jeu, puis l'affiche dans la fenêtre."""
         self.screen.blit(self.background, (0, 0))
         if model.state == GameState.MENU:
@@ -61,6 +61,7 @@ class GameView:
             self._draw_circuit_select(model)
         elif model.state == GameState.RACING:
             self._draw_racing(model)
+            self._draw_timer(race_time)
             if countdown_text:
                 self._draw_countdown(countdown_text)
         self._present()
@@ -107,7 +108,6 @@ class GameView:
         cx = WINDOW_WIDTH // 2
         self._draw_text_shadow("CHOISIS TON CIRCUIT", self.button_font,
                                COLOR_ACCENT, (cx, 55))
-
         count, gap, top = len(CIRCUIT_SPECS), 10, 100
         card_h = min(130, (WINDOW_HEIGHT - top - 60 - gap * (count - 1)) // count)
         size = max(4, (card_h - 20) // 12)
@@ -127,7 +127,6 @@ class GameView:
             self.screen.blit(name, (text_x, rect.centery - 34))
             laps = self.font.render(f"{spec.get('laps', 3)} tours", True, COLOR_TEXT)
             self.screen.blit(laps, (text_x, rect.centery + 6))
-
         hint = self.small_font.render(
             "↑ ↓ : choisir    Entrée : jouer    Échap : retour", True, COLOR_TEXT)
         self.screen.blit(hint, hint.get_rect(center=(cx, WINDOW_HEIGHT - 30)))
@@ -189,7 +188,6 @@ class GameView:
         """Dessine le circuit, les blocs, les voitures, le HUD et le vainqueur."""
         if model.circuit is None:
             return
-
         screen_width, screen_height = self.screen.get_size()
         tile_size = min(
             screen_width // model.circuit.cols,
@@ -198,7 +196,6 @@ class GameView:
         scale = tile_size / TILE_SIZE
         offset_x = (screen_width - model.circuit.cols * tile_size) // 2
         offset_y = (screen_height - model.circuit.rows * tile_size) // 2
-
         # Dessin du circuit
         for row_idx, row in enumerate(model.circuit.grid):
             for col_idx, tile in enumerate(row):
@@ -357,3 +354,21 @@ class GameView:
         pygame.draw.rect(self.screen, color, (x - 40, y - 42, 80, 12), border_radius=6)
         pygame.draw.rect(self.screen, (255, 40, 40), (x - 50, y + 4, 24, 10), border_radius=3)
         pygame.draw.rect(self.screen, (255, 40, 40), (x + 26, y + 4, 24, 10), border_radius=3)
+    
+    def _draw_timer(self, race_time):
+        """Affiche le chronomètre de course en haut de l'écran."""
+        minutes = int(race_time // 60)
+        seconds = int(race_time % 60)
+        centiseconds = int((race_time % 1) * 100)
+        """Format du chronomètre"""
+        timer = f"{minutes:02d}:{seconds:02d}.{centiseconds:02d}"
+        """Fond du chronomètre"""
+        rect = pygame.Rect(WINDOW_WIDTH // 2 - 150, 12, 300, 96)
+        pygame.draw.rect(self.screen, (0, 0, 20), rect, border_radius=12)
+        pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, rect, 2, border_radius=12)
+        """Affichage du titre"""
+        label = self.small_font.render("CHRONOMÈTRE", True, COLOR_TEXT)
+        self.screen.blit(label, label.get_rect(center=(WINDOW_WIDTH // 2, 32)))
+        """ Affichage du temps"""
+        text = self.hud_big_font.render(timer, True, COLOR_TEXT)
+        self.screen.blit(text, text.get_rect(center=(WINDOW_WIDTH // 2, 70)))

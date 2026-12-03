@@ -24,7 +24,10 @@ class GameController:
         self.input_handler = InputHandler()
         self.running = True
         self.countdown_start = None
-        # Lance la musique du menu en boucle
+        """Initialisation du chronomètre de course"""
+        self.race_start = None
+        self.race_time = 0
+        """Lance la musique du menu en boucle"""
         pygame.mixer.music.load("musiques/acceuil.mp3")
         pygame.mixer.music.play(-1)
 
@@ -72,6 +75,9 @@ class GameController:
         elif key == pygame.K_RETURN:
             self.model.load_circuit()
             self.countdown_start = pygame.time.get_ticks()
+            """Réinitialisation du chronomètre"""
+            self.race_start = None
+            self.race_time = 0
             self.model.state = GameState.RACING
         elif key == pygame.K_ESCAPE:
             self.model.state = GameState.MENU
@@ -95,12 +101,21 @@ class GameController:
             if elapsed < 3700:
                 return
             self.countdown_start = None
-            # Lance la musique de course
+            """Démarrage du chronomètre"""
+            self.race_start = pygame.time.get_ticks()
+            self.race_time = 0
+            """Lance la musique de course"""
             pygame.mixer.music.load("musiques/course.mp3")
             pygame.mixer.music.play(-1)
+        """Calcul du temps écoulé en secondes"""
+        if self.race_start is not None:
+            self.race_time = (pygame.time.get_ticks() - self.race_start) / 1000
         for player, car in enumerate(self.model.cars):
             self.apply_input(car, self.input_handler.get_inputs(player))
         self.model.update()
+        """Arrête le chronomètre lorsque la course est terminée"""
+        if self.model.race.is_finished():
+            self.race_start = None
 
     def apply_input(self, car, player_input) -> None:
         """Traduit les actions d'un joueur en commandes de sa voiture.
@@ -132,7 +147,7 @@ class GameController:
                 countdown_text = "1"
             elif elapsed < 3700:
                 countdown_text = "GO !"
-        self.view.draw(self.model, countdown_text)
+        self.view.draw(self.model, countdown_text, self.race_time)
 
     def quit(self) -> None:
         """Arrête la boucle, ferme pygame et quitte le programme."""
