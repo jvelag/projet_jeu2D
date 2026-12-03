@@ -230,19 +230,75 @@ class GameView:
                 self._draw_winner(race)
 
     def _draw_blocks(self, circuit, tile_size, offset_x, offset_y) -> None:
-        """Dessine les symboles des blocs au centre de chaque case."""
+        """Dessine les différents blocs du circuit."""
         for row_idx, row in enumerate(circuit.grid):
             for col_idx, tile in enumerate(row):
                 block = tile.block
                 if block is None:
                     continue
+                x = offset_x + col_idx * tile_size
+                y = offset_y + row_idx * tile_size
+                rect = pygame.Rect(x, y, tile_size, tile_size)
+                if block.symbol == "L":
+                    self._draw_finish_line(rect)
+                elif block.symbol == "B":
+                    self._draw_boost(rect)
+                elif block.symbol == "C":
+                    self._draw_checkpoint(rect)
+                else:
+                    text = self.font.render(block.symbol, True, COLOR_ACCENT)
+                    self.screen.blit(text, text.get_rect(center=rect.center))
 
-                text = self.font.render(block.symbol, True, COLOR_ACCENT)
-                center = (
-                    offset_x + col_idx * tile_size + tile_size // 2,
-                    offset_y + row_idx * tile_size + tile_size // 2
-                )
-                self.screen.blit(text, text.get_rect(center=center))
+    def _draw_finish_line(self, rect):
+        """Dessine la ligne d'arrivée sous forme de damier."""
+        size = rect.width // 8
+        for row in range(3):
+            for col in range(8):
+                if (row + col) % 2 == 0:
+                    color = (255, 255, 255)
+                else:
+                    color = (20, 20, 20)
+                x = rect.x + col * size
+                y = rect.centery - 3 * size // 2 + row * size
+                pygame.draw.rect(self.screen, color, (x, y, size, size))
+
+    """def _draw_boost(self, rect):
+        """Dessine un bloc de boost avec trois flèches."""
+        panel = rect.inflate(-10, -10)
+        pygame.draw.rect(self.screen, (180, 110, 20), panel, border_radius=5)
+        pygame.draw.rect(self.screen, (255, 180, 40), panel, 2, border_radius=5)
+        x = rect.centerx
+        size = rect.width
+        for i in range(3):
+            y = rect.y + int(size * (0.25 + i * 0.20))
+            points = [
+                (x - size // 4, y + size // 8),
+                (x, y - size // 16),
+                (x + size // 4, y + size // 8)
+            ]
+            pygame.draw.lines(self.screen, (255, 230, 70), False, points, 4)"""
+
+    """def _draw_checkpoint(self, rect):
+        """Dessine un point de passage avec un symbole de validation."""
+        x, y = rect.center
+        size = rect.width
+        """Bande bleue"""
+        band = pygame.Rect(
+            rect.x, y - size // 6,
+            size, size // 3
+        )
+        pygame.draw.rect(self.screen, (36, 109, 145), band)
+        pygame.draw.rect(self.screen, (96, 217, 255), band, 2)
+        """Cercle central"""
+        pygame.draw.circle(self.screen, (36, 109, 145), (x, y), size // 6)
+        pygame.draw.circle(self.screen, (96, 217, 255), (x, y), size // 6, 2)
+        """Symbole de validation"""
+        points = [
+            (x - size // 12, y),
+            (x - size // 32, y + size // 16),
+            (x + size // 10, y - size // 12)
+        ]
+        pygame.draw.lines(self.screen, (255, 255, 255), False, points, 3)"""
 
     def _draw_hud(self, race) -> None:
         """Affiche un panneau par joueur : tours, progression, état de dérapage."""
