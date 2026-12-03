@@ -24,6 +24,9 @@ class GameController:
         self.input_handler = InputHandler()
         self.running = True
         self.countdown_start = None
+        # Lance la musique du menu en boucle
+        pygame.mixer.music.load("musiques/acceuil.mp3")
+        pygame.mixer.music.play(-1)
 
     def run(self) -> None:
         """Boucle du jeu : événements, mise à jour, affichage, à FPS images par seconde."""
@@ -82,34 +85,29 @@ class GameController:
         """Pendant la course, applique les touches de chaque joueur puis avance le modèle."""
         if self.model.state != GameState.RACING:
             return
-
         """Attend la fin du compte à rebours avant de démarrer les voitures"""
         if self.countdown_start is not None:
             elapsed = pygame.time.get_ticks() - self.countdown_start
-
             if elapsed < 3700:
                 return
-
             self.countdown_start = None
-
+            # Lance la musique de course
+            pygame.mixer.music.load("musiques/course.mp3")
+            pygame.mixer.music.play(-1)
         for player, car in enumerate(self.model.cars):
             self.apply_input(car, self.input_handler.get_inputs(player))
-
         self.model.update()
 
     def apply_input(self, car, player_input) -> None:
         """Traduit les actions d'un joueur en commandes de sa voiture.
-
         Args:
             car: voiture du joueur.
             player_input: dictionnaire des actions maintenues (accelerate, brake...).
         """
         if player_input['accelerate']:
             car.accelerate()
-
         if player_input['brake']:
             car.brake()
-
         if player_input['steer_left']:
             car.steer_left()
         elif player_input['steer_right']:
@@ -120,10 +118,8 @@ class GameController:
     def render(self) -> None:
         """Demande à la vue de dessiner l'état actuel du modèle."""
         countdown_text = None
-
         if self.countdown_start is not None:
             elapsed = pygame.time.get_ticks() - self.countdown_start
-
             if elapsed < 1000:
                 countdown_text = "3"
             elif elapsed < 2000:
@@ -132,7 +128,6 @@ class GameController:
                 countdown_text = "1"
             elif elapsed < 3700:
                 countdown_text = "GO !"
-
         self.view.draw(self.model, countdown_text)
 
     def quit(self) -> None:
