@@ -26,9 +26,9 @@ class RoadTile:
         """Renvoie l'image carrée de la case, créée une seule fois puis réutilisée."""
         if self.sprite and self.sprite.get_width() == tile_size:
             return self.sprite
+
         surface = pygame.Surface((tile_size, tile_size))
         surface.fill(self.color)
-        pygame.draw.rect(surface, (60, 60, 70), surface.get_rect(), 2)
 
         self.sprite = surface
         return self.sprite
