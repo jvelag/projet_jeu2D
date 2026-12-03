@@ -363,12 +363,9 @@ class GameView:
         """Format du chronomètre"""
         timer = f"{minutes:02d}:{seconds:02d}.{centiseconds:02d}"
         """Fond du chronomètre"""
-        rect = pygame.Rect(WINDOW_WIDTH // 2 - 150, 12, 300, 96)
-        pygame.draw.rect(self.screen, (0, 0, 20), rect, border_radius=12)
-        pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, rect, 2, border_radius=12)
-        """Affichage du titre"""
-        label = self.small_font.render("CHRONOMÈTRE", True, COLOR_TEXT)
-        self.screen.blit(label, label.get_rect(center=(WINDOW_WIDTH // 2, 32)))
-        """ Affichage du temps"""
-        text = self.hud_big_font.render(timer, True, COLOR_TEXT)
-        self.screen.blit(text, text.get_rect(center=(WINDOW_WIDTH // 2, 70)))
+        rect = pygame.Rect(WINDOW_WIDTH // 2 - 110, 12, 220, 48)
+        pygame.draw.rect(self.screen, (0, 0, 20), rect, border_radius=10)
+        pygame.draw.rect(self.screen, COLOR_PANEL_BORDER, rect, 2, border_radius=10)
+        """Affichage du temps"""
+        text = self.font.render(timer, True, COLOR_TEXT)
+        self.screen.blit(text, text.get_rect(center=rect.center))
