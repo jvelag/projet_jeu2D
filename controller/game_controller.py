@@ -80,6 +80,10 @@ class GameController:
         """Course : Échap revient au choix du circuit."""
         if key == pygame.K_ESCAPE:
             self.model.state = GameState.CIRCUIT_SELECT
+            self.countdown_start = None
+            """Relance la musique d'acceuil"""
+            pygame.mixer.music.load("musiques/acceuil.mp3")
+            pygame.mixer.music.play(-1)
 
     def update(self) -> None:
         """Pendant la course, applique les touches de chaque joueur puis avance le modèle."""
