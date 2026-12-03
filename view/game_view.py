@@ -262,7 +262,7 @@ class GameView:
                 y = rect.centery - 3 * size // 2 + row * size
                 pygame.draw.rect(self.screen, color, (x, y, size, size))
 
-    """def _draw_boost(self, rect):
+    def _draw_boost(self, rect):
         """Dessine un bloc de boost avec trois flèches."""
         panel = rect.inflate(-10, -10)
         pygame.draw.rect(self.screen, (180, 110, 20), panel, border_radius=5)
@@ -276,7 +276,7 @@ class GameView:
                 (x, y - size // 16),
                 (x + size // 4, y + size // 8)
             ]
-            pygame.draw.lines(self.screen, (255, 230, 70), False, points, 4)"""
+            pygame.draw.lines(self.screen, (255, 230, 70), False, points, 4)
 
     """def _draw_checkpoint(self, rect):
         """Dessine un point de passage avec un symbole de validation."""
