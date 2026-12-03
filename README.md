@@ -42,13 +42,13 @@ python main.py
 - Si une voiture tombe dans le **vide**, elle est replacée à son dernier point de passage.
 - Chaque **terrain** change la conduite :
 
-| Terrain | Effet |
-| ------- | ----- |
-| Route   | Bonne traction, la voiture dérape difficilement. |
-| Herbe   | Traction moyenne, dérapage plus facile. |
-| Terre   | Traction moyenne, dérapage très facile. |
+| Terrain | Effet                                                          |
+| ------- | -------------------------------------------------------------- |
+| Route   | Bonne traction, la voiture dérape difficilement.               |
+| Herbe   | Traction moyenne, dérapage plus facile.                        |
+| Terre   | Traction moyenne, dérapage très facile.                        |
 | Glace   | Très faible traction, la voiture dérape presque tout le temps. |
-| Vide    | La voiture est téléportée à son dernier point de passage. |
+| Vide    | La voiture est téléportée à son dernier point de passage.      |
 
 - Le **dérapage** se déclenche quand la direction de la voiture s'écarte trop de sa vitesse réelle. Pendant le dérapage, la voiture perd de la vitesse.
 
@@ -68,7 +68,7 @@ python main.py
 
 ## Déclaration d'utilisation des outils d'IA
 
-Nous avons utilisé l'outil d'IA Claude (Anthropic) dans ce projet, de la façon suivante :
+Nous avons utilisé des outils d'IA dans le cadre de ce projet pour les tâches suivantes :
 
 - **Pour traduire ou expliquer le sujet** : oui.
 - **Pour nous aider dans la phase de conception** : non.
