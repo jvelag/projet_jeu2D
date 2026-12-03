@@ -52,7 +52,7 @@ class GameView:
             pygame.draw.line(bg, color, (0, y), (WINDOW_WIDTH, y))
         return bg
 
-    def draw(self, model: GameModel) -> None:
+    def draw(self, model: GameModel, countdown_text=None) -> None:
         """Dessine l'écran qui correspond à l'état du jeu, puis l'affiche dans la fenêtre."""
         self.screen.blit(self.background, (0, 0))
         if model.state == GameState.MENU:
@@ -61,7 +61,17 @@ class GameView:
             self._draw_circuit_select(model)
         elif model.state == GameState.RACING:
             self._draw_racing(model)
+            if countdown_text:
+                self._draw_countdown(countdown_text)
         self._present()
+
+    def _draw_countdown(self, text):
+        """Affiche le compte à rebours au centre de l'écran."""
+        font = pygame.font.Font(None, 120)
+        countdown_surface = font.render(text, True, (255, 255, 255))
+        x = (self.screen.get_width() - countdown_surface.get_width()) // 2
+        y = (self.screen.get_height() - countdown_surface.get_height()) // 2
+        self.screen.blit(countdown_surface, (x, y))
 
     def _present(self) -> None:
         """Agrandit l'image fixe dans la fenêtre, sans la déformer, puis l'affiche."""

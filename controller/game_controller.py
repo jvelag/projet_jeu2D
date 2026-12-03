@@ -23,6 +23,7 @@ class GameController:
         self.view = GameView(self.screen)
         self.input_handler = InputHandler()
         self.running = True
+        self.countdown_start = None
 
     def run(self) -> None:
         """Boucle du jeu : événements, mise à jour, affichage, à FPS images par seconde."""
@@ -67,6 +68,7 @@ class GameController:
             self.model.select_next_circuit()
         elif key == pygame.K_RETURN:
             self.model.load_circuit()
+            self.countdown_start = pygame.time.get_ticks()
             self.model.state = GameState.RACING
         elif key == pygame.K_ESCAPE:
             self.model.state = GameState.MENU
@@ -81,8 +83,18 @@ class GameController:
         if self.model.state != GameState.RACING:
             return
 
+        """Attend la fin du compte à rebours avant de démarrer les voitures"""
+        if self.countdown_start is not None:
+            elapsed = pygame.time.get_ticks() - self.countdown_start
+
+            if elapsed < 3700:
+                return
+
+            self.countdown_start = None
+
         for player, car in enumerate(self.model.cars):
             self.apply_input(car, self.input_handler.get_inputs(player))
+
         self.model.update()
 
     def apply_input(self, car, player_input) -> None:
@@ -107,7 +119,21 @@ class GameController:
 
     def render(self) -> None:
         """Demande à la vue de dessiner l'état actuel du modèle."""
-        self.view.draw(self.model)
+        countdown_text = None
+
+        if self.countdown_start is not None:
+            elapsed = pygame.time.get_ticks() - self.countdown_start
+
+            if elapsed < 1000:
+                countdown_text = "3"
+            elif elapsed < 2000:
+                countdown_text = "2"
+            elif elapsed < 3000:
+                countdown_text = "1"
+            elif elapsed < 3700:
+                countdown_text = "GO !"
+
+        self.view.draw(self.model, countdown_text)
 
     def quit(self) -> None:
         """Arrête la boucle, ferme pygame et quitte le programme."""
