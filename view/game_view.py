@@ -278,7 +278,7 @@ class GameView:
             ]
             pygame.draw.lines(self.screen, (255, 230, 70), False, points, 4)
 
-    """def _draw_checkpoint(self, rect):
+    def _draw_checkpoint(self, rect):
         """Dessine un point de passage avec un symbole de validation."""
         x, y = rect.center
         size = rect.width
@@ -298,7 +298,7 @@ class GameView:
             (x - size // 32, y + size // 16),
             (x + size // 10, y - size // 12)
         ]
-        pygame.draw.lines(self.screen, (255, 255, 255), False, points, 3)"""
+        pygame.draw.lines(self.screen, (255, 255, 255), False, points, 3)
 
     def _draw_hud(self, race) -> None:
         """Affiche un panneau par joueur : tours, progression, état de dérapage."""
