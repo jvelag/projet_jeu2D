@@ -72,9 +72,9 @@ class GameController:
             self.model.state = GameState.MENU
 
     def handle_racing_key(self, key: int) -> None:
-        """Course : Échap revient au menu principal."""
+        """Course : Échap revient au choix du circuit."""
         if key == pygame.K_ESCAPE:
-            self.model.state = GameState.MENU
+            self.model.state = GameState.CIRCUIT_SELECT
 
     def update(self) -> None:
         """Pendant la course, applique les touches de chaque joueur puis avance le modèle."""
