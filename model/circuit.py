@@ -8,7 +8,7 @@ TERRAIN_LETTERS = {"R": Road, "G": Grass, "D": Dirt, "I": Ice, "V": Void}
 # Liste des circuits : nom, couleur du menu, nombre de tours
 # et plan ("layout") de 12 lignes de 16 lettres (voir le README pour la légende).
 CIRCUIT_SPECS = [
-    {"name": "Boucle", "color": (80, 80, 90), "laps": 3, "layout": [
+    {"name": "Facile", "color": (60, 170, 80), "laps": 3, "layout": [
         "GGGGGGGGGGGGGGGG",
         "GRRRRRRRCRRRRRRG",
         "GRRRBRRRcRRRRRRG",
@@ -22,36 +22,7 @@ CIRCUIT_SPECS = [
         "GRRRDDRRcRRRRRRG",
         "GGGGGGGGGGGGGGGG",
     ]},
-   
-    {"name": "Désert", "color": (190, 160, 90), "layout": [
-        "DDDDDDDDDDDDDDDD",
-        "DRRRRRRRRRRRRRRD",
-        "DRDDDDDDDDDDDDRD",
-        "DRDDDDDDDDDDDDRD",
-        "DRDDDDDDDDDDDDRD",
-        "DRDDDDDDDDDDDDRD",
-        "DRDDDDDDDDDDDDRD",
-        "DRDDDDDDDDDDDDRD",
-        "DRDDDDDDDDDDDDRD",
-        "DRDDDDDDDDDDDDRD",
-        "DRRRRRRRRRRRRRRD",
-        "DDDDDDDDDDDDDDDD",
-    ]},
-    {"name": "Glace", "color": (170, 215, 235), "layout": [
-        "VVVVVVVVVVVVVVVV",
-        "VIIIIIIIIIIIIIIV",
-        "VIRRRRRRRRRRRRIV",
-        "VIRVVVVVVVVVVRIV",
-        "VIRVVVVVVVVVVRIV",
-        "VIRVVVVVVVVVVRIV",
-        "VIRVVVVVVVVVVRIV",
-        "VIRVVVVVVVVVVRIV",
-        "VIRVVVVVVVVVVRIV",
-        "VIRRRRRRRRRRRRIV",
-        "VIIIIIIIIIIIIIIV",
-        "VVVVVVVVVVVVVVVV",
-    ]},
-    {"name": "Forêt", "color": (50, 110, 60), "laps": 3, "layout": [
+    {"name": "Moyen", "color": (230, 190, 50), "laps": 3, "layout": [
         "GGGGGGGGGGGGGGGG",
         "GDDRRRRCRRRRRRRG",
         "GRRRBRRRcRRRRRRG",
@@ -64,6 +35,34 @@ CIRCUIT_SPECS = [
         "GRRRDDRRCRRRRRRG",
         "GRRRDDRRcRRRRRRG",
         "GGGGGGGGGGGGGGGG",
+    ]},
+    {"name": "Difficile", "color": (225, 120, 40), "laps": 3, "layout": [
+        "GGGGGGGGGGGGGGGG",
+        "GRRRBRRRCRIIRRRG",
+        "GRRRRRRRcRIIRRRG",
+        "GRRVVVVVVVVVVCcG",
+        "GRRVVVVVVVVVVRRG",
+        "GRRVVRRRRCRDDRRG",
+        "GLLVVRRRRcRDDBRG",
+        "GRRVVCcVDDDDDDDG",
+        "G12VVRRVIIIIIIDG",
+        "GRRCRRRVIIIIIIDG",
+        "GRRcRRRVVVVVVVVG",
+        "GGGGGGGGGGGGGGGG",
+    ]},
+    {"name": "Expert", "color": (200, 50, 50), "laps": 3, "layout": [
+        "GGGGDDDDDDDDGGGG",
+        "GRBRCRRVVRRRRRRG",
+        "GRRRcRRVVRRRRRRG",
+        "GRRVVRRIICRVVRRG",
+        "GLLVVRRIIcRVVRRG",
+        "GRRVVVVVVVVVVRRG",
+        "G12VVVVVVVVVVCcG",
+        "GRRVVRRDDRRVVGGG",
+        "GRRVVRRDDRRVVGGG",
+        "GRRCRRRVVRRRBRRG",
+        "GRRcRRRVVRRRRRRG",
+        "DDDDGGGGGGGGDDDD",
     ]},
 ]
 
